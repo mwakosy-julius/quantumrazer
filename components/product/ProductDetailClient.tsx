@@ -9,7 +9,7 @@ import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { StarRating } from "@/components/ui/StarRating";
 import { whatsappLink } from "@/lib/constants";
-import { formatMoney, formatPrice, FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/currency";
+import { formatPrice } from "@/lib/currency";
 import type { ProductDetail } from "@/types";
 
 export function ProductDetailClient({ product }: { product: ProductDetail }) {
@@ -260,7 +260,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
               <circle cx="7.5" cy="18" r="1" fill="currentColor" />
               <circle cx="16.5" cy="18" r="1" fill="currentColor" />
             </svg>
-            Free delivery on orders over {formatMoney(FREE_SHIPPING_MIN_SUBTOTAL)}
+            Free delivery on every order
           </p>
 
           <Accordion.Root type="multiple" className="mt-8 border-t border-grey-200">
@@ -271,7 +271,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
               {
                 id: "ship",
                 title: "Delivery and Returns",
-                body: `Free standard shipping on orders over ${formatMoney(FREE_SHIPPING_MIN_SUBTOTAL)} across Tanzania. Returns within 30 days in original condition.`,
+                body: "Free delivery on every order across Tanzania. Returns within 30 days in original condition.",
               },
             ].map((item) => (
               <Accordion.Item key={item.id} value={item.id} className="border-b border-grey-200">

@@ -54,7 +54,7 @@ export const SnippeCheckoutSchema = z.object({
   email: z.union([z.string().trim().email("Enter a valid email"), z.literal("")]).optional(),
   address: z.string().trim().min(4, "Enter your delivery area or street").max(200),
   city: z.string().trim().min(2, "Enter your city").max(60),
-  shippingMethod: z.enum(["standard", "express", "next_day"]),
+  shippingMethod: z.enum(["standard", "express", "next_day"]).default("standard"),
 });
 
 export const ProductFilterSchema = z.object({

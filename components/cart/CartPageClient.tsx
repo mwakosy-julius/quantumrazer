@@ -92,7 +92,7 @@ export function CartPageClient({
           </div>
           <div className="flex justify-between text-grey-500">
             <span>Delivery</span>
-            <span>Calculated at checkout</span>
+            <span>Free</span>
           </div>
           <div className="flex justify-between border-t border-grey-200 pt-4 font-bold">
             <span>Total</span>

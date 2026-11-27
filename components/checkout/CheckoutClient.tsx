@@ -7,15 +7,8 @@ import { startSnippeCheckoutAction } from "@/actions/order.actions";
 import { QuantumRazerLogo } from "@/components/brand/QuantumRazerLogo";
 import { whatsappLink } from "@/lib/constants";
 import type { CheckoutCartLine } from "@/lib/data/cart";
-import {
-  formatMoney,
-  FREE_SHIPPING_MIN_SUBTOTAL,
-  SHIPPING_EXPRESS,
-  SHIPPING_NEXT_DAY,
-  shippingCostForMethod,
-} from "@/lib/currency";
+import { DELIVERY_FEE, formatMoney } from "@/lib/currency";
 
-type ShipMethod = "standard" | "express" | "next_day";
 type Field = "fullName" | "phone" | "email" | "address" | "city";
 
 const inputClass =
@@ -32,12 +25,11 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
     address: "",
     city: "Dar es Salaam",
   });
-  const [shippingMethod, setShippingMethod] = useState<ShipMethod>("standard");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
 
-  const shippingCost = shippingCostForMethod(shippingMethod, subtotal);
+  const shippingCost = DELIVERY_FEE;
   const total = Math.round(subtotal + shippingCost);
 
   const set = (key: Field) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -48,7 +40,7 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
     setFieldErrors({});
     setLoading(true);
     try {
-      const res = await startSnippeCheckoutAction({ ...form, shippingMethod });
+      const res = await startSnippeCheckoutAction({ ...form, shippingMethod: "standard" });
       const v = res?.validationErrors as Partial<Record<Field, string[]>> | undefined;
       if (v && Object.keys(v).length > 0) {
         const errs: Partial<Record<Field, string>> = {};
@@ -120,20 +112,9 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
             {field("address", "Area / street", { autoComplete: "street-address", placeholder: "e.g. Mwenge, near the bus stand" })}
             {field("city", "City", { autoComplete: "address-level2" })}
 
-            <div className="space-y-3 pt-2">
-              {(
-                [
-                  ["standard", `Standard — free over ${formatMoney(FREE_SHIPPING_MIN_SUBTOTAL)}`],
-                  ["express", `Express — ${formatMoney(SHIPPING_EXPRESS)}`],
-                  ["next_day", `Next day — ${formatMoney(SHIPPING_NEXT_DAY)}`],
-                ] as const
-              ).map(([id, label]) => (
-                <label key={id} className="flex cursor-pointer gap-3 rounded-brand border border-grey-300 p-4 hover:border-black">
-                  <input type="radio" name="ship" checked={shippingMethod === id} onChange={() => setShippingMethod(id)} />
-                  <span className="text-[15px] text-black">{label}</span>
-                </label>
-              ))}
-            </div>
+            <p className="flex items-center gap-2 rounded-brand bg-grey-100 px-4 py-3 text-[15px] text-black">
+              <span aria-hidden>🚚</span> Free delivery on every order
+            </p>
 
             {error && (
               <p className="text-[14px] text-[#D30005]" role="alert">

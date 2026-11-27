@@ -7,14 +7,6 @@ export const STORE_CURRENCY = "TZS";
 export const STORE_LOCALE = "en-TZ";
 export const STORE_REGION_LABEL = "Tanzania";
 
-/** Free standard shipping when subtotal meets this (TZS). */
-export const FREE_SHIPPING_MIN_SUBTOTAL = 200_000;
-
-/** Flat standard delivery when order is below the free-shipping minimum (TZS). */
-export const SHIPPING_PAID_FLAT = 25_000;
-export const SHIPPING_EXPRESS = 25_000;
-export const SHIPPING_NEXT_DAY = 40_000;
-
 /** Upper bound for PLP price range filter (TZS). */
 export const PLP_PRICE_SLIDER_MAX = 12_000_000;
 
@@ -48,14 +40,5 @@ export function formatPrice(amount: number, currency: string = "USD"): string {
   }).format(amount);
 }
 
-export function shippingCostForMethod(method: "standard" | "express" | "next_day", subtotal: number): number {
-  if (method === "standard") {
-    return subtotal >= FREE_SHIPPING_MIN_SUBTOTAL ? 0 : SHIPPING_PAID_FLAT;
-  }
-  if (method === "express") return SHIPPING_EXPRESS;
-  return SHIPPING_NEXT_DAY;
-}
-
-export function estimatedStandardShipping(subtotal: number): number {
-  return subtotal >= FREE_SHIPPING_MIN_SUBTOTAL ? 0 : SHIPPING_PAID_FLAT;
-}
+/** Delivery is free on every order. */
+export const DELIVERY_FEE = 0;

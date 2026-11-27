@@ -4,7 +4,7 @@ import { OrderStatus, Prisma } from "@prisma/client";
 import { cookies, headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
-import { shippingCostForMethod } from "@/lib/currency";
+import { DELIVERY_FEE } from "@/lib/currency";
 import { fixImageUrl } from "@/lib/images";
 import { prisma } from "@/lib/prisma";
 import { actionClient } from "@/lib/safe-action";
@@ -55,7 +55,7 @@ export const startSnippeCheckoutAction = actionClient(SnippeCheckoutSchema, asyn
   }
 
   const subtotal = cartItems.reduce((sum, item) => sum + Number(item.variant.price) * item.quantity, 0);
-  const shippingCost = shippingCostForMethod(input.shippingMethod, subtotal);
+  const shippingCost = DELIVERY_FEE;
   const total = Math.round(subtotal + shippingCost);
 
   const [firstName, ...rest] = input.fullName.split(/\s+/);
@@ -71,7 +71,7 @@ export const startSnippeCheckoutAction = actionClient(SnippeCheckoutSchema, asyn
     state: input.city,
     postalCode: "-",
     country: "TZ",
-    shippingMethod: input.shippingMethod,
+    shippingMethod: "standard",
   };
 
   const orderNumber = `QR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;

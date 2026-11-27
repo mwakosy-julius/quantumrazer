@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getCartForDrawer, updateCartItemAction } from "@/actions/cart.actions";
-import { estimatedStandardShipping, formatMoney, formatPrice } from "@/lib/currency";
+import { DELIVERY_FEE, formatMoney, formatPrice } from "@/lib/currency";
 import { useCartStore } from "@/store/cartStore";
 
 type DrawerLine = {
@@ -64,7 +64,7 @@ export function CartDrawer() {
   };
 
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-  const shipping = subtotal > 0 ? estimatedStandardShipping(subtotal) : 0;
+  const shipping = DELIVERY_FEE;
   const total = Math.round(subtotal + shipping);
   const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
 
@@ -175,7 +175,7 @@ export function CartDrawer() {
                   <span className="text-[18px] font-bold text-black">{formatMoney(total)}</span>
                 </div>
               </div>
-              <p className="mt-3 text-center text-[13px] text-grey-500">Member: Free Delivery on qualifying orders</p>
+              <p className="mt-3 text-center text-[13px] text-grey-500">Free delivery on every order</p>
               <Link
                 href="/checkout"
                 onClick={closeCart}

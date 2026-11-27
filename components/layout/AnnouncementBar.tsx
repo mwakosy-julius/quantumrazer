@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { formatMoney, FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/currency";
-
 const STORAGE_KEY = "qr_announce_dismissed";
 
 const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
@@ -11,7 +9,7 @@ const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
 export function AnnouncementBar() {
   const messages = useMemo(
     () => [
-      `Free delivery on orders over ${formatMoney(FREE_SHIPPING_MIN_SUBTOTAL)} — Tanzania`,
+      "Free delivery on every order — Tanzania",
       "New drop: creator laptops — shop now",
       "Express delivery available on gaming rigs (Dar & major cities)",
       "Members get early access to every drop",

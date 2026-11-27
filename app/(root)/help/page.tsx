@@ -2,13 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CONTACT, whatsappLink } from "@/lib/constants";
-import {
-  formatMoney,
-  FREE_SHIPPING_MIN_SUBTOTAL,
-  SHIPPING_EXPRESS,
-  SHIPPING_NEXT_DAY,
-  SHIPPING_PAID_FLAT,
-} from "@/lib/currency";
 
 export const metadata: Metadata = {
   title: "Help & Contact",
@@ -67,26 +60,12 @@ export default function HelpPage() {
 
       <section id="delivery" className="mt-14 scroll-mt-24">
         <h2 className="text-[22px] font-bold text-black">Delivery</h2>
-        <ul className="mt-4 divide-y divide-grey-200 border-y border-grey-200 text-[15px] text-black">
-          <li className="flex justify-between gap-4 py-3">
-            <span>Standard, orders over {formatMoney(FREE_SHIPPING_MIN_SUBTOTAL)}</span>
-            <span className="font-medium">Free</span>
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>Standard, smaller orders</span>
-            <span className="font-medium">{formatMoney(SHIPPING_PAID_FLAT)}</span>
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>Express</span>
-            <span className="font-medium">{formatMoney(SHIPPING_EXPRESS)}</span>
-          </li>
-          <li className="flex justify-between gap-4 py-3">
-            <span>Next day</span>
-            <span className="font-medium">{formatMoney(SHIPPING_NEXT_DAY)}</span>
-          </li>
-        </ul>
+        <p className="mt-4 text-[15px] text-black">
+          Delivery is <span className="font-semibold">free on every order</span>. After you pay, we&apos;ll contact you on
+          your mobile number to arrange the delivery.
+        </p>
         <p className="mt-3 text-[14px] text-grey-500">
-          You choose the delivery option at checkout. <Link href="/account" className="underline">Track an order</Link>
+          <Link href="/account" className="underline">Track an order</Link>
         </p>
       </section>
 

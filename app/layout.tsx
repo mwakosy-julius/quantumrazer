@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Quantum Razer | Precision Tech for Creators", template: "%s | Quantum Razer" },
   description:
-    "Premium laptops, accessories, laptop bags, and gadgets for creators in Tanzania. Prices in TZS; free standard delivery on qualifying orders.",
+    "Premium laptops, accessories, laptop bags, and gadgets for creators in Tanzania. Prices in TZS; free delivery on every order.",
   icons: {
     icon: [
       { url: "/favicon.png", type: "image/png", sizes: "32x32" },
