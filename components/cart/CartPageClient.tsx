@@ -8,21 +8,19 @@ import { useState } from "react";
 import { updateCartItemAction } from "@/actions/cart.actions";
 import { Button } from "@/components/ui/Button";
 import type { CheckoutCartLine } from "@/lib/data/cart";
-import { formatMoney, formatPrice, STORE_TAX_RATE } from "@/lib/currency";
+import { formatMoney, formatPrice } from "@/lib/currency";
 
 export function CartPageClient({
   initialLines,
   subtotal,
-  tax,
 }: {
   initialLines: CheckoutCartLine[];
   subtotal: number;
-  tax: number;
 }) {
   const router = useRouter();
   const [lines, setLines] = useState(initialLines);
 
-  const total = Math.round(subtotal + tax);
+  const total = Math.round(subtotal);
 
   const refresh = () => router.refresh();
 
@@ -93,8 +91,8 @@ export function CartPageClient({
             <span>{formatMoney(subtotal)}</span>
           </div>
           <div className="flex justify-between text-grey-500">
-            <span>Est. VAT ({Math.round(STORE_TAX_RATE * 100)}%)</span>
-            <span>{formatMoney(tax)}</span>
+            <span>Delivery</span>
+            <span>Calculated at checkout</span>
           </div>
           <div className="flex justify-between border-t border-grey-200 pt-4 font-bold">
             <span>Total</span>

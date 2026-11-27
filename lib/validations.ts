@@ -44,12 +44,17 @@ export const ReviewSchema = z.object({
   body: z.string().max(2000).optional(),
 });
 
-export const CheckoutSchema = z.object({
-  shippingAddress: CheckoutShippingSchema,
-  billingAddress: AddressSchema.optional(),
-  sameAsBilling: z.boolean().default(true),
+/** Checkout form: contact and delivery details; payment happens on Snippe's page. */
+export const SnippeCheckoutSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name").max(80),
+  phone: z.preprocess(
+    (v) => (typeof v === "string" ? v.replace(/[\s\-()]/g, "") : v),
+    z.string().regex(/^(\+?255|0)[67]\d{8}$/, "Enter a Tanzanian mobile number, e.g. 0687 408 191"),
+  ),
+  email: z.union([z.string().trim().email("Enter a valid email"), z.literal("")]).optional(),
+  address: z.string().trim().min(4, "Enter your delivery area or street").max(200),
+  city: z.string().trim().min(2, "Enter your city").max(60),
   shippingMethod: z.enum(["standard", "express", "next_day"]),
-  paymentIntentId: z.string().min(1),
 });
 
 export const ProductFilterSchema = z.object({

@@ -138,7 +138,7 @@ export default async function AdminOrdersPage({
                 <td className="px-4 py-3">{o.user?.email ?? o.guestEmail ?? "—"}</td>
                 <td className="px-4 py-3">{o.items.length}</td>
                 <td className="px-4 py-3">{formatMoney(Number(o.total))}</td>
-                <td className="px-4 py-3">{o.stripePaymentIntentId ? "Stripe" : "Test / pending"}</td>
+                <td className="px-4 py-3">{o.stripePaymentIntentId?.startsWith("snippe:") ? "Snippe" : o.stripePaymentIntentId ? "Stripe (old)" : "—"}</td>
                 <td className="px-4 py-3">{o.status}</td>
                 <td className="px-4 py-3">
                   <Link href={`/admin/orders/${o.orderNumber}`} className="text-[#111111] underline">

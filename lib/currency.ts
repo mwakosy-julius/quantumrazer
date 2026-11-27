@@ -1,15 +1,11 @@
 /**
- * Store is priced and displayed in Tanzanian Shillings (TZS).
- * Stripe: TZS is zero-decimal — PaymentIntent `amount` is whole shillings.
+ * Store is priced and displayed in Tanzanian Shillings (TZS), whole shillings.
+ * Prices are final: no tax is added at checkout.
  */
 
 export const STORE_CURRENCY = "TZS";
-export const STORE_CURRENCY_STRIPE = "tzs";
 export const STORE_LOCALE = "en-TZ";
 export const STORE_REGION_LABEL = "Tanzania";
-
-/** VAT-style rate applied in cart/checkout (Tanzania VAT is 18%). */
-export const STORE_TAX_RATE = 0.18;
 
 /** Free standard shipping when subtotal meets this (TZS). */
 export const FREE_SHIPPING_MIN_SUBTOTAL = 200_000;
@@ -50,11 +46,6 @@ export function formatPrice(amount: number, currency: string = "USD"): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
-}
-
-/** Stripe PaymentIntent amount for the cart total (TZS, integer). */
-export function stripeAmountFromTotal(total: number): number {
-  return Math.round(total);
 }
 
 export function shippingCostForMethod(method: "standard" | "express" | "next_day", subtotal: number): number {

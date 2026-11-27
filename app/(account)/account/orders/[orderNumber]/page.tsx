@@ -51,10 +51,12 @@ export default async function OrderDetailPage({ params }: Props) {
           <span>Subtotal</span>
           <span>{formatMoney(Number(order.subtotal))}</span>
         </div>
-        <div className="flex justify-between">
-          <span>VAT</span>
-          <span>{formatMoney(Number(order.tax))}</span>
-        </div>
+        {Number(order.tax) > 0 && (
+          <div className="flex justify-between">
+            <span>VAT</span>
+            <span>{formatMoney(Number(order.tax))}</span>
+          </div>
+        )}
         <div className="flex justify-between font-bold">
           <span>Total</span>
           <span>{formatMoney(Number(order.total))}</span>

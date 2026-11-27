@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 
 import { auth } from "@/lib/auth";
-import { STORE_TAX_RATE } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
 
 const CART_COOKIE = "cart_session";
@@ -101,20 +100,16 @@ export function mapCartRowsToLines(rows: CartItemDetailed[]): CheckoutCartLine[]
 export async function getCheckoutCartSummary(): Promise<{
   lines: CheckoutCartLine[];
   subtotal: number;
-  tax: number;
   total: number;
   isEmpty: boolean;
 }> {
   const items = await getCartItemsDetailed();
   if (items.length === 0) {
-    return { lines: [], subtotal: 0, tax: 0, total: 0, isEmpty: true };
+    return { lines: [], subtotal: 0, total: 0, isEmpty: true };
   }
 
   const lines = mapCartRowsToLines(items);
 
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
-  const tax = Math.round(subtotal * STORE_TAX_RATE);
-  const total = subtotal + tax;
-
-  return { lines, subtotal, tax, total, isEmpty: false };
+  return { lines, subtotal, total: subtotal, isEmpty: false };
 }

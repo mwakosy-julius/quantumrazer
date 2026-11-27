@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getCartForDrawer, updateCartItemAction } from "@/actions/cart.actions";
-import { estimatedStandardShipping, formatMoney, formatPrice, STORE_TAX_RATE } from "@/lib/currency";
+import { estimatedStandardShipping, formatMoney, formatPrice } from "@/lib/currency";
 import { useCartStore } from "@/store/cartStore";
 
 type DrawerLine = {
@@ -65,8 +65,7 @@ export function CartDrawer() {
 
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const shipping = subtotal > 0 ? estimatedStandardShipping(subtotal) : 0;
-  const tax = Math.round(subtotal * STORE_TAX_RATE);
-  const total = Math.round(subtotal + shipping + tax);
+  const total = Math.round(subtotal + shipping);
   const itemCount = lines.reduce((s, l) => s + l.quantity, 0);
 
   const updateQty = async (itemId: string, quantity: number) => {
@@ -170,10 +169,6 @@ export function CartDrawer() {
                 <div className="flex justify-between text-black">
                   <span>Delivery</span>
                   <span>{shipping === 0 ? "Free" : formatMoney(shipping)}</span>
-                </div>
-                <div className="flex justify-between text-black">
-                  <span>Tax (VAT)</span>
-                  <span>{formatMoney(tax)}</span>
                 </div>
                 <div className="mt-4 flex justify-between border-t border-grey-200 pt-4">
                   <span className="text-[18px] font-bold text-black">Total</span>

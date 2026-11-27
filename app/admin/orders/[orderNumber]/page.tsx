@@ -57,10 +57,12 @@ export default async function AdminOrderDetailPage({ params }: { params: { order
               <dt className="text-[#6B7280]">Subtotal</dt>
               <dd>{formatMoney(Number(order.subtotal))}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-[#6B7280]">VAT</dt>
-              <dd>{formatMoney(Number(order.tax))}</dd>
-            </div>
+            {Number(order.tax) > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-[#6B7280]">VAT</dt>
+                <dd>{formatMoney(Number(order.tax))}</dd>
+              </div>
+            )}
             <div className="flex justify-between font-semibold">
               <dt>Total</dt>
               <dd>{formatMoney(Number(order.total))}</dd>
