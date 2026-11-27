@@ -2,7 +2,7 @@ import { SnippeWebhookVerificationError, verifyWebhook } from "@snippe/sdk";
 
 import { confirmPaidOrder } from "@/lib/orders/payment";
 import { prisma } from "@/lib/prisma";
-import { getSnippe, SNIPPE_REF_PREFIX } from "@/lib/snippe";
+import { getSnippe, SNIPPE_REF_PREFIX, snippeWebhookSecret } from "@/lib/snippe";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ async function findOrderNumber(data: {
 }
 
 export async function POST(req: Request) {
-  const signingKey = process.env.SNIPPE_WEBHOOK_SECRET?.trim();
+  const signingKey = snippeWebhookSecret();
   if (!signingKey) return new Response("Snippe webhook not configured", { status: 503 });
 
   const rawBody = await req.text();

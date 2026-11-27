@@ -6,14 +6,42 @@ export const SNIPPE_PROFILE_ID = process.env.SNIPPE_PROFILE_ID?.trim() || "4789c
 /** Orders paid through Snippe store the checkout session reference with this prefix. */
 export const SNIPPE_REF_PREFIX = "snippe:";
 
+/** First non-empty value among several environment variable names. */
+function env(...names: string[]): string | undefined {
+  for (const n of names) {
+    const v = process.env[n]?.trim();
+    if (v) return v;
+  }
+  return undefined;
+}
+
+/** API key: `SNIPPE_API_KEY`, or the shop's `SNP_SECRET_KEY` / `SNP_API_KEY`. */
+export const snippeApiKey = () => env("SNIPPE_API_KEY", "SNP_SECRET_KEY", "SNP_API_KEY");
+
+/** Webhook signing secret: `SNIPPE_WEBHOOK_SECRET` or `SNP_WEBHOOK_SECRET`. */
+export const snippeWebhookSecret = () => env("SNIPPE_WEBHOOK_SECRET", "SNP_WEBHOOK_SECRET");
+
+/**
+ * Base URL: `SNIPPE_BASE_URL` or `SNP_BASE_URL`. Only the origin is used, because the
+ * SDK adds `/api/v1/...` itself ("https://api.snippe.sh/v1" becomes "https://api.snippe.sh").
+ */
+export function snippeBaseUrl(): string | undefined {
+  const raw = env("SNIPPE_BASE_URL", "SNP_BASE_URL");
+  if (!raw) return undefined;
+  try {
+    return new URL(raw.includes("://") ? raw : `https://${raw}`).origin;
+  } catch {
+    return undefined;
+  }
+}
+
 let cached: Snippe | null | undefined;
 
 /** Lazily create the client so a missing key never breaks the build. Returns null when not configured. */
 export function getSnippe(): Snippe | null {
   if (cached !== undefined) return cached;
-  const apiKey = process.env.SNIPPE_API_KEY?.trim();
-  const baseUrl = process.env.SNIPPE_BASE_URL?.trim() || undefined;
-  cached = apiKey ? new Snippe({ apiKey, baseUrl }) : null;
+  const apiKey = snippeApiKey();
+  cached = apiKey ? new Snippe({ apiKey, baseUrl: snippeBaseUrl() }) : null;
   return cached;
 }
 
