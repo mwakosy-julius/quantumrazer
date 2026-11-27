@@ -49,6 +49,9 @@ export const startSnippeCheckoutAction = actionClient(SnippeCheckoutSchema, asyn
   });
   if (cartItems.length === 0) throw new Error("Your bag is empty.");
   for (const item of cartItems) {
+    if (!item.variant.product.isActive) {
+      throw new Error(`${item.variant.product.name} is no longer available. Please remove it from your bag.`);
+    }
     if (item.variant.inventoryCount < item.quantity) {
       throw new Error(`${item.variant.product.name} is out of stock.`);
     }

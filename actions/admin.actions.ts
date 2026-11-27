@@ -452,3 +452,53 @@ export const saveSiteSettingsAction = actionClient(
     return { success: true as const };
   },
 );
+
+const stockCleanupSchema = z.object({
+  keep: z
+    .array(
+      z.object({
+        variantId: z.string(),
+        price: z.coerce.number().int().min(0),
+        stock: z.coerce.number().int().min(0).max(10_000),
+      }),
+    )
+    .min(1),
+});
+
+/**
+ * Keep only the listed variants' products for sale: set their price and stock,
+ * hide every other product and set its stock to 0. Nothing is deleted, so past
+ * orders stay intact and any product can be switched back on later.
+ */
+export const applyStockCleanupAction = actionClient(stockCleanupSchema, async ({ keep }: z.infer<typeof stockCleanupSchema>) => {
+  await requireAdmin();
+  const variants = await prisma.productVariant.findMany({
+    where: { id: { in: keep.map((k) => k.variantId) } },
+    select: { id: true, productId: true },
+  });
+  const keepProductIds = Array.from(new Set(variants.map((v) => v.productId)));
+  if (keepProductIds.length === 0) throw new Error("No products selected to keep");
+
+  const result = await prisma.$transaction(async (tx) => {
+    for (const k of keep) {
+      await tx.productVariant.update({
+        where: { id: k.variantId },
+        data: { price: k.price, compareAtPrice: null, inventoryCount: k.stock },
+      });
+    }
+    await tx.product.updateMany({ where: { id: { in: keepProductIds } }, data: { isActive: true } });
+    const hidden = await tx.product.updateMany({
+      where: { id: { notIn: keepProductIds }, isActive: true },
+      data: { isActive: false },
+    });
+    await tx.productVariant.updateMany({
+      where: { productId: { notIn: keepProductIds } },
+      data: { inventoryCount: 0 },
+    });
+    return { hidden: hidden.count };
+  });
+
+  revalidatePath("/", "layout");
+  revalidateTag("products");
+  return { success: true as const, kept: keepProductIds.length, hidden: result.hidden };
+});
