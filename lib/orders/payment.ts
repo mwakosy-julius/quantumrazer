@@ -1,6 +1,6 @@
 import { OrderStatus } from "@prisma/client";
 
-import { inngest } from "@/lib/inngest";
+import { sendPaymentReceipt } from "@/lib/email/receipt";
 import { prisma } from "@/lib/prisma";
 import { getSnippe, snippeRefFromOrder } from "@/lib/snippe";
 
@@ -19,11 +19,11 @@ export function readPendingNotes(notes: string | null): PendingNotes {
 
 /**
  * Mark a pending order as paid: take the items out of stock, empty the
- * customer's bag of those items and send the confirmation email.
+ * customer's bag of those items and email them their receipt.
  * Only call this once Snippe reports the payment as completed.
  * Safe to call more than once (webhook and return page may both call it).
  */
-export async function confirmPaidOrder(orderNumber: string): Promise<boolean> {
+export async function confirmPaidOrder(orderNumber: string, paymentMethod?: string): Promise<boolean> {
   const order = await prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
   if (!order) return false;
   // Money received wins: an order we cancelled for an expired/failed checkout is revived.
@@ -53,12 +53,8 @@ export async function confirmPaidOrder(orderNumber: string): Promise<boolean> {
   });
 
   if (confirmed) {
-    try {
-      await inngest.send({ name: "order/created", data: { orderId: order.id, orderNumber: order.orderNumber } });
-    } catch (err) {
-      // The order is paid and saved; a missing email must not break payment confirmation.
-      console.error("order/created event failed", err);
-    }
+    // Receipt goes out exactly once, when the order first becomes paid.
+    await sendPaymentReceipt(order.id, paymentMethod);
   }
   return confirmed;
 }

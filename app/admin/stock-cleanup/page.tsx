@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 /** The products actually in the shop, with their selling price (TSh) and a starting stock guess. */
 const IN_STOCK: { slug: string; price: number; stock: number[] }[] = [
   { slug: "x2-wireless-mouse", price: 25_000, stock: [4] },
-  { slug: "laptop-stand-aluminium", price: 25_000, stock: [1] },
-  { slug: "wesley-backpack-premium", price: 60_000, stock: [1] },
-  { slug: "gear-backpack-tech", price: 35_000, stock: [1] },
+  { slug: "laptop-stand-aluminium", price: 25_000, stock: [4] },
+  { slug: "wesley-backpack-premium", price: 60_000, stock: [5] },
+  { slug: "gear-backpack-tech", price: 35_000, stock: [3] },
 ];
 
 export default async function StockCleanupPage() {

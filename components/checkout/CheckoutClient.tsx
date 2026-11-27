@@ -106,7 +106,7 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
             <h2 className="text-[18px] font-bold text-black">Your details</h2>
             {field("fullName", "Full name", { autoComplete: "name", placeholder: "e.g. Asha Juma" })}
             {field("phone", "Mobile number", { type: "tel", inputMode: "tel", autoComplete: "tel", placeholder: "0687 408 191" })}
-            {field("email", "Email (optional, for your receipt)", { type: "email", autoComplete: "email" })}
+            {field("email", "Email (we send your receipt here)", { type: "email", autoComplete: "email", placeholder: "you@example.com" })}
 
             <h2 className="pt-4 text-[18px] font-bold text-black">Delivery</h2>
             {field("address", "Area / street", { autoComplete: "street-address", placeholder: "e.g. Mwenge, near the bus stand" })}

@@ -21,6 +21,8 @@ type Props = {
   narrativeId: NarrativeId;
   onNarrativeChange: (id: NarrativeId) => void;
   reviewSummary?: ReviewSummary | null;
+  /** Slides to rotate through (only those with products in stock). */
+  order?: NarrativeId[];
 };
 
 function useSaveData(): boolean {
@@ -67,7 +69,7 @@ function CountUp({ value, decimals = 0, animate }: { value: number; decimals?: n
   return <>{shown.toFixed(decimals)}</>;
 }
 
-export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Props) {
+export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order = NARRATIVE_ORDER }: Props) {
   const saveData = useSaveData();
   const reducedMotion = usePrefersReducedMotion();
   const loadVideos = !saveData && !reducedMotion;
@@ -86,9 +88,9 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
     clearAdvance();
     if (hoverPause) return;
     intervalRef.current = setInterval(() => {
-      onNarrativeChange(getNextNarrative(narrativeId));
+      onNarrativeChange(getNextNarrative(narrativeId, order));
     }, 8000);
-  }, [clearAdvance, hoverPause, narrativeId, onNarrativeChange]);
+  }, [clearAdvance, hoverPause, narrativeId, onNarrativeChange, order]);
 
   useEffect(() => {
     scheduleAdvance();
@@ -96,7 +98,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
   }, [scheduleAdvance, clearAdvance]);
 
   useEffect(() => {
-    NARRATIVE_ORDER.forEach((nid) => {
+    order.forEach((nid) => {
       const el = videoRefs.current[nid];
       if (!el || !loadVideos) return;
       if (nid === narrativeId) {
@@ -105,9 +107,9 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
         el.pause();
       }
     });
-  }, [narrativeId, loadVideos]);
+  }, [narrativeId, loadVideos, order]);
 
-  const activeIndex = NARRATIVE_ORDER.indexOf(narrativeId);
+  const activeIndex = order.indexOf(narrativeId);
   const narrative = NARRATIVES[narrativeId];
 
   // The reviews slide shows the shop's real rating and review count when reviews exist.
@@ -144,7 +146,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
       </AnimatePresence>
 
       {loadVideos &&
-        NARRATIVE_ORDER.map((nid) => {
+        order.map((nid) => {
           const n = NARRATIVES[nid];
           const isActive = nid === narrativeId;
           if (!n.heroVideo) return null;
@@ -368,7 +370,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
         aria-label="Home themes"
       >
         <div className="flex gap-2">
-          {NARRATIVE_ORDER.map((id) => {
+          {order.map((id) => {
             const active = id === narrativeId;
             return (
               <button
@@ -388,7 +390,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary }: Pro
           className="ml-1 text-[10px] font-normal uppercase tracking-[0.1em] text-white/45"
           style={{ fontFamily: heroSans }}
         >
-          {String(activeIndex + 1).padStart(2, "0")}/{String(NARRATIVE_ORDER.length).padStart(2, "0")}
+          {String(activeIndex + 1).padStart(2, "0")}/{String(order.length).padStart(2, "0")}
         </span>
       </div>
 

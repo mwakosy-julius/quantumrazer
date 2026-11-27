@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
+  availableNarratives,
   getNextNarrative,
   isNarrativeId,
-  NARRATIVE_ORDER,
   type NarrativeId,
   type ReviewSummary,
 } from "@/lib/narratives";
@@ -25,10 +25,13 @@ import { VideoHero } from "./VideoHero";
 type Props = {
   latestProducts?: ProductSummary[];
   reviewSummary?: ReviewSummary | null;
+  /** Category slugs with products in stock (null = unknown, show everything). */
+  inStockCategories?: string[] | null;
 };
 
-export function HomePageClient({ latestProducts = [], reviewSummary = null }: Props) {
-  const [narrativeId, setNarrativeId] = useState<NarrativeId>(NARRATIVE_ORDER[0]);
+export function HomePageClient({ latestProducts = [], reviewSummary = null, inStockCategories = null }: Props) {
+  const order = useMemo(() => availableNarratives(inStockCategories), [inStockCategories]);
+  const [narrativeId, setNarrativeId] = useState<NarrativeId>(order[0]);
 
   useEffect(() => {
     let previous: NarrativeId | null = null;
@@ -38,14 +41,14 @@ export function HomePageClient({ latestProducts = [], reviewSummary = null }: Pr
     } catch {
       /* private mode */
     }
-    const next = getNextNarrative(previous);
+    const next = getNextNarrative(previous, order);
     setNarrativeId(next);
     try {
       localStorage.setItem(NARRATIVE_STORAGE_KEY, next);
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [order]);
 
   const persist = useCallback((id: NarrativeId) => {
     setNarrativeId(id);
@@ -62,7 +65,7 @@ export function HomePageClient({ latestProducts = [], reviewSummary = null }: Pr
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
     >
-      <VideoHero narrativeId={narrativeId} onNarrativeChange={persist} reviewSummary={reviewSummary} />
+      <VideoHero narrativeId={narrativeId} onNarrativeChange={persist} reviewSummary={reviewSummary} order={order} />
       <ProductFinder />
       {latestProducts.length > 0 && (
         <section className="mx-auto max-w-content px-6 py-14 md:px-[var(--content-padding)]">
@@ -75,7 +78,7 @@ export function HomePageClient({ latestProducts = [], reviewSummary = null }: Pr
           <ProductRow products={latestProducts} label="Just In products" />
         </section>
       )}
-      <CategoryGrid narrativeId={narrativeId} />
+      <CategoryGrid narrativeId={narrativeId} inStockCategories={inStockCategories} />
     </motion.main>
   );
 }

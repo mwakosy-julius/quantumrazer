@@ -1,6 +1,6 @@
 import { VIDEOS } from "./videos";
 
-export type NarrativeId = "story" | "reviews" | "hoops" | "sound" | "office" | "studio" | "home";
+export type NarrativeId = "story" | "reviews" | "carry" | "desk" | "hoops" | "sound" | "office" | "studio" | "home";
 
 export interface Narrative {
   id: NarrativeId;
@@ -18,6 +18,8 @@ export interface Narrative {
   eyebrow: string;
   featuredSlug: string;
   accentWord: number;
+  /** Category slugs this slide sells; it is shown only when one of them has products in stock. */
+  requires?: string[];
   /** Optional counters shown on the slide (they count up when it appears). */
   stats?: NarrativeStat[];
 }
@@ -43,10 +45,10 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     heroPoster: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1920&q=85&fit=crop",
     headline: ["Quantum Razer.", "For", "students."],
     subheadline:
-      "Laptops and gear for lectures, assignments and late-night study, explained without the jargon.",
-    ctaPrimary: "Shop Student Laptops",
+      "Gear for lectures, assignments and late-night study, explained without the jargon.",
+    ctaPrimary: "Shop Now",
     ctaSecondary: "Contact Us",
-    ctaPrimaryHref: "/products?category=laptops",
+    ctaPrimaryHref: "/products",
     ctaSecondaryHref: "/help",
     eyebrow: "For students",
     featuredSlug: "asus-rog-zephyrus-g16",
@@ -71,8 +73,39 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
       { value: 48, suffix: "hr", label: "Express delivery" },
     ],
   },
+  carry: {
+    id: "carry",
+    requires: ["laptop-bags"],
+    heroVideo: null,
+    heroPoster: "https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=1920&q=85&fit=crop",
+    headline: ["Carry it all.", "Campus to", "anywhere."],
+    subheadline: "Wesley and Gear backpacks with padded laptop sleeves, built for daily commutes and weekend trips.",
+    ctaPrimary: "Shop Backpacks",
+    ctaSecondary: "Shop Accessories",
+    ctaPrimaryHref: "/products?category=laptop-bags",
+    ctaSecondaryHref: "/products?category=accessories",
+    eyebrow: "Backpacks",
+    featuredSlug: "wesley-backpack-premium",
+    accentWord: 0,
+  },
+  desk: {
+    id: "desk",
+    requires: ["accessories"],
+    heroVideo: null,
+    heroPoster: "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=1920&q=85&fit=crop",
+    headline: ["Level up", "your desk."],
+    subheadline: "Raise your screen with an aluminium laptop stand and work smoother with a wireless mouse.",
+    ctaPrimary: "Shop Accessories",
+    ctaSecondary: "Shop Backpacks",
+    ctaPrimaryHref: "/products?category=accessories",
+    ctaSecondaryHref: "/products?category=laptop-bags",
+    eyebrow: "Desk setup",
+    featuredSlug: "laptop-stand-aluminium",
+    accentWord: 1,
+  },
   hoops: {
     id: "hoops",
+    requires: ["laptops"],
     heroVideo: null,
     heroPoster: "https://images.unsplash.com/photo-1630794180018-433d915c34ac?w=1920&q=85&fit=crop",
     headline: ["Game", "on.", "Anywhere."],
@@ -87,6 +120,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   sound: {
     id: "sound",
+    requires: ["laptops"],
     heroVideo: VIDEOS.heroSound,
     heroPoster: "/hero/sound.jpg",
     headline: ["Turn it", "up.", "Feel it."],
@@ -101,6 +135,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   office: {
     id: "office",
+    requires: ["laptops"],
     heroVideo: VIDEOS.heroOffice,
     heroPoster: "/hero/office.jpg",
     headline: ["Meetings.", "Deadlines.", "Done."],
@@ -115,6 +150,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   studio: {
     id: "studio",
+    requires: ["laptops"],
     heroVideo: null,
     heroPoster: "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?w=1920&q=85&fit=crop",
     headline: ["Create", "without", "waiting."],
@@ -129,6 +165,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   home: {
     id: "home",
+    requires: ["laptops"],
     heroVideo: VIDEOS.heroHome,
     heroPoster: "/hero/home.jpg",
     heroFocus: "62% 50%",
@@ -144,13 +181,24 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
 };
 
-export const NARRATIVE_ORDER: NarrativeId[] = ["story", "reviews", "hoops", "sound", "office", "studio", "home"];
+export const NARRATIVE_ORDER: NarrativeId[] = ["story", "reviews", "carry", "desk", "hoops", "sound", "office", "studio", "home"];
 
-export function getNextNarrative(current: NarrativeId | null): NarrativeId {
-  if (!current) return NARRATIVE_ORDER[0];
-  const idx = NARRATIVE_ORDER.indexOf(current);
-  if (idx < 0) return NARRATIVE_ORDER[0];
-  return NARRATIVE_ORDER[(idx + 1) % NARRATIVE_ORDER.length];
+export function getNextNarrative(current: NarrativeId | null, order: NarrativeId[] = NARRATIVE_ORDER): NarrativeId {
+  if (!current) return order[0];
+  const idx = order.indexOf(current);
+  if (idx < 0) return order[0];
+  return order[(idx + 1) % order.length];
+}
+
+/** Slides worth showing, given the category slugs that have products in stock. */
+export function availableNarratives(inStockCategories: string[] | null): NarrativeId[] {
+  if (!inStockCategories) return NARRATIVE_ORDER;
+  const have = new Set(inStockCategories);
+  const order = NARRATIVE_ORDER.filter((id) => {
+    const req = NARRATIVES[id].requires;
+    return !req || req.some((c) => have.has(c));
+  });
+  return order.length > 0 ? order : NARRATIVE_ORDER;
 }
 
 export function isNarrativeId(value: string): value is NarrativeId {
@@ -162,6 +210,8 @@ export type CategoryCardKey = "creator" | "gaming" | "bags" | "peripherals" | "g
 export const CATEGORY_ORDER_BY_NARRATIVE: Record<NarrativeId, CategoryCardKey[]> = {
   story: ["creator", "gaming", "bags", "peripherals", "gadgets"],
   reviews: ["creator", "gaming", "bags", "peripherals", "gadgets"],
+  carry: ["bags", "peripherals", "creator", "gaming", "gadgets"],
+  desk: ["peripherals", "bags", "creator", "gaming", "gadgets"],
   hoops: ["gaming", "creator", "peripherals", "bags", "gadgets"],
   sound: ["peripherals", "gadgets", "creator", "gaming", "bags"],
   office: ["bags", "peripherals", "creator", "gaming", "gadgets"],

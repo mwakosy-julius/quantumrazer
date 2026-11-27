@@ -1,5 +1,6 @@
 import { SnippeWebhookVerificationError, verifyWebhook } from "@snippe/sdk";
 
+import { paymentMethodLabel } from "@/lib/email/receipt";
 import { confirmPaidOrder } from "@/lib/orders/payment";
 import { prisma } from "@/lib/prisma";
 import { getSnippe, SNIPPE_REF_PREFIX, snippeWebhookSecret } from "@/lib/snippe";
@@ -71,6 +72,9 @@ export async function POST(req: Request) {
 
   // A failed attempt doesn't end the order: the customer can retry on the same Snippe page.
   // Orders that are never paid are cancelled when their checkout session expires.
-  if (event.type === "payment.completed") await confirmPaidOrder(orderNumber);
+  if (event.type === "payment.completed") {
+    const channel = (event.data as { channel?: { type?: string; provider?: string } }).channel;
+    await confirmPaidOrder(orderNumber, paymentMethodLabel(channel));
+  }
   return new Response("OK", { status: 200 });
 }

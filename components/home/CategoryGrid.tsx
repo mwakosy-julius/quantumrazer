@@ -31,14 +31,14 @@ const CARD_DEFS: Record<CategoryCardKey, Omit<CardDef, "key">> = {
     image: imgHero1920(IMAGES.laptops.gaming),
   },
   bags: {
-    title: "LAPTOP BAGS",
+    title: "BACKPACKS",
     shopHref: "/products?category=laptop-bags",
-    image: imgHero1920(IMAGES.bags.leatherBag),
+    image: imgHero1920(IMAGES.bags.wesleyBackpack),
   },
   peripherals: {
-    title: "HEADPHONES & GEAR",
+    title: "LAPTOP ACCESSORIES",
     shopHref: "/products?category=accessories",
-    image: imgHero1920(IMAGES.accessories.headphones),
+    image: imgHero1920(IMAGES.accessories.wirelessMouse),
   },
   gadgets: {
     title: "TABLETS & GADGETS",
@@ -47,19 +47,30 @@ const CARD_DEFS: Record<CategoryCardKey, Omit<CardDef, "key">> = {
   },
 };
 
-type Props = {
-  narrativeId: NarrativeId;
+/** Which store category each tile sells. */
+const CARD_CATEGORY: Record<CategoryCardKey, string> = {
+  creator: "laptops",
+  gaming: "laptops",
+  bags: "laptop-bags",
+  peripherals: "accessories",
+  gadgets: "gadgets",
 };
 
-export function CategoryGrid({ narrativeId }: Props) {
+type Props = {
+  narrativeId: NarrativeId;
+  /** Category slugs with products in stock; null shows every tile. */
+  inStockCategories?: string[] | null;
+};
+
+export function CategoryGrid({ narrativeId, inStockCategories = null }: Props) {
   const { ref, isVisible } = useScrollReveal(0.12);
 
   const cards: CardDef[] = useMemo(() => {
-    return CATEGORY_ORDER_BY_NARRATIVE[narrativeId].map((key) => ({
-      key,
-      ...CARD_DEFS[key],
-    }));
-  }, [narrativeId]);
+    const have = inStockCategories ? new Set(inStockCategories) : null;
+    return CATEGORY_ORDER_BY_NARRATIVE[narrativeId]
+      .filter((key) => !have || have.has(CARD_CATEGORY[key]))
+      .map((key) => ({ key, ...CARD_DEFS[key] }));
+  }, [narrativeId, inStockCategories]);
 
   const delays = [0, 80, 160, 240, 320];
 
@@ -86,13 +97,20 @@ export function CategoryGrid({ narrativeId }: Props) {
           const delay = delays[index] ?? 0;
           const visible = isVisible;
           const baseAnim = visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0";
-          const mdSpan = index < 2 || index === 4 ? "md:col-span-2" : "md:col-span-1";
+          // Rows always fill the width, however many categories are in stock.
+          const n = cards.length;
+          const rest = n - 2;
+          const lastOddOnMd = (index >= 2 && rest % 2 === 1 && index === n - 1) || n === 1;
+          const mdSpan = index < 2 || lastOddOnMd ? "md:col-span-2" : "md:col-span-1";
+          const big = "min-h-[320px] h-[min(560px,70vw)] lg:h-[560px]";
           const gridClass =
-            index === 0
-              ? `${mdSpan} lg:col-span-7 lg:row-span-1 min-h-[320px] h-[min(560px,70vw)] lg:h-[560px]`
-              : index === 1
-                ? `${mdSpan} lg:col-span-5 min-h-[320px] h-[min(560px,70vw)] lg:h-[560px]`
-                : `${mdSpan} lg:col-span-4 min-h-[260px] h-[min(340px,50vw)] lg:h-[340px]`;
+            n === 1
+              ? `md:col-span-2 lg:col-span-12 ${big}`
+              : index === 0
+                ? `${mdSpan} lg:col-span-7 lg:row-span-1 ${big}`
+                : index === 1
+                  ? `${mdSpan} lg:col-span-5 ${big}`
+                  : `${mdSpan} ${rest === 1 ? "lg:col-span-12" : rest === 2 ? "lg:col-span-6" : "lg:col-span-4"} min-h-[260px] h-[min(340px,50vw)] lg:h-[340px]`;
 
           return (
             <Link
@@ -126,7 +144,7 @@ export function CategoryGrid({ narrativeId }: Props) {
                     className="inline-block rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#111]"
                     style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}
                   >
-                    Shop {card.title}
+                    Shop {card.title.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\s&\s/, " & ")}
                   </span>
                   <span
                     className="inline-block rounded-full bg-black/45 px-6 py-3 text-[14px] font-medium text-white backdrop-blur-sm"

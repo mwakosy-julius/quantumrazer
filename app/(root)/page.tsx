@@ -28,5 +28,16 @@ export default async function HomePage() {
     reviewSummary = null;
   }
 
-  return <HomePageClient latestProducts={latest} reviewSummary={reviewSummary} />;
+  let inStockCategories: string[] | null = null;
+  try {
+    const cats = await prisma.category.findMany({
+      where: { products: { some: { isActive: true, variants: { some: { inventoryCount: { gt: 0 } } } } } },
+      select: { slug: true },
+    });
+    inStockCategories = cats.map((c) => c.slug);
+  } catch {
+    inStockCategories = null;
+  }
+
+  return <HomePageClient latestProducts={latest} reviewSummary={reviewSummary} inStockCategories={inStockCategories} />;
 }

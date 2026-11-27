@@ -10,10 +10,9 @@ export function AnnouncementBar() {
   const messages = useMemo(
     () => [
       "Free delivery on every order — Tanzania",
-      "New drop: creator laptops — shop now",
-      "Express delivery available on gaming rigs (Dar & major cities)",
-      "Members get early access to every drop",
-      "Free laptop bag with every laptop purchase",
+      "Pay with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card",
+      "New in: Wesley & Gear backpacks",
+      "Questions? WhatsApp us on 0687 408 191",
     ],
     [],
   );
