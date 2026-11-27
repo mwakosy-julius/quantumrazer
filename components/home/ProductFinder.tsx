@@ -14,14 +14,7 @@ import { whatsappLink } from "@/lib/constants";
 import { imgProductCardPrimary } from "@/lib/images";
 
 const HEADING_WORDS = ["What", "are", "you", "looking", "for?"] as const;
-const QUICK_TERMS = [
-  "Gaming",
-  "Lenovo",
-  "HP",
-  "Apple",
-  "Backpack",
-  "Headphones",
-] as const;
+const QUICK_TERMS = ["Mouse", "Laptop Stand", "Backpack", "Wesley", "Gear"] as const;
 
 type Status = "idle" | "loading" | "done" | "error";
 
@@ -177,7 +170,7 @@ export function ProductFinder() {
               enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Lenovo, gaming laptop, backpack…"
+              placeholder="Mouse, laptop stand, backpack…"
               aria-label="Search products"
               className="[&::-webkit-search-cancel-button]:hidden h-12 min-w-0 flex-1 border-0 bg-transparent text-[16px] text-black outline-none placeholder:text-grey-300"
             />
