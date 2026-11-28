@@ -29,8 +29,23 @@ type Props = {
   inStockCategories?: string[] | null;
 };
 
-export function HomePageClient({ latestProducts = [], reviewSummary = null, inStockCategories = null }: Props) {
-  const order = useMemo(() => availableNarratives(inStockCategories), [inStockCategories]);
+export function HomePageClient({
+  latestProducts = [],
+  reviewSummary = null,
+  inStockCategories = null,
+}: Props) {
+  const order = useMemo(() => {
+    // The reviews slide needs real reviews; "__real_reviews" stands in for that like a category in stock.
+    const have = inStockCategories
+      ? [
+          ...inStockCategories,
+          ...(reviewSummary && reviewSummary.count > 0
+            ? ["__real_reviews"]
+            : []),
+        ]
+      : null;
+    return availableNarratives(have);
+  }, [inStockCategories, reviewSummary]);
   const [narrativeId, setNarrativeId] = useState<NarrativeId>(order[0]);
 
   useEffect(() => {
@@ -65,20 +80,33 @@ export function HomePageClient({ latestProducts = [], reviewSummary = null, inSt
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
     >
-      <VideoHero narrativeId={narrativeId} onNarrativeChange={persist} reviewSummary={reviewSummary} order={order} />
+      <VideoHero
+        narrativeId={narrativeId}
+        onNarrativeChange={persist}
+        reviewSummary={reviewSummary}
+        order={order}
+      />
       <ProductFinder />
       {latestProducts.length > 0 && (
         <section className="mx-auto max-w-content px-6 py-14 md:px-[var(--content-padding)]">
           <div className="mb-8 flex items-end justify-between gap-4">
-            <h2 className="text-[24px] font-bold text-black md:text-[28px]">Just In</h2>
-            <Link href="/products?sort=newest" className="shrink-0 text-[15px] text-black underline">
+            <h2 className="text-[24px] font-bold text-black md:text-[28px]">
+              Just In
+            </h2>
+            <Link
+              href="/products?sort=newest"
+              className="shrink-0 text-[15px] text-black underline"
+            >
               Shop all
             </Link>
           </div>
           <ProductRow products={latestProducts} label="Just In products" />
         </section>
       )}
-      <CategoryGrid narrativeId={narrativeId} inStockCategories={inStockCategories} />
+      <CategoryGrid
+        narrativeId={narrativeId}
+        inStockCategories={inStockCategories}
+      />
     </motion.main>
   );
 }

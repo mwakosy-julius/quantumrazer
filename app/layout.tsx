@@ -6,6 +6,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { getShopNav } from "@/lib/nav";
 import { getCartItemCount } from "@/lib/data/cart";
 
 import { Providers } from "./providers";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Quantum Razer | Precision Tech for Creators", template: "%s | Quantum Razer" },
   description:
-    "Premium laptops, accessories, laptop bags, and gadgets for creators in Tanzania. Prices in TZS; free delivery on every order.",
+    "Backpacks and laptop accessories in Mwenge, Dar es Salaam. Free delivery, pay with mobile money or card.",
   icons: {
     icon: [
       { url: "/favicon.png", type: "image/png", sizes: "32x32" },
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
     title: "Quantum Razer",
     siteName: "Quantum Razer",
     description:
-      "Premium laptops, accessories, laptop bags, and gadgets for creatives in Tanzania. Prices in TZS.",
+      "Backpacks and laptop accessories in Mwenge, Dar es Salaam. Free delivery, pay with mobile money or card.",
     images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: "Quantum Razer" }],
   },
 };
@@ -37,7 +38,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const cartCount = await getCartItemCount();
+  const [cartCount, navItems] = await Promise.all([getCartItemCount(), getShopNav()]);
 
   return (
     <html lang="en">
@@ -45,10 +46,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Providers>
           <AnnouncementBar />
           <Suspense fallback={<div className="h-[60px] border-b border-grey-200 bg-white" aria-hidden />}>
-            <Navbar initialCartCount={cartCount} />
+            <Navbar initialCartCount={cartCount} navItems={navItems} />
           </Suspense>
           <main className="min-h-[50vh]">{children}</main>
-          <Footer />
+          <Footer shopLinks={navItems} />
           <CartDrawer />
           <WhatsAppButton />
         </Providers>

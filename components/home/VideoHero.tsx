@@ -112,13 +112,12 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
   const activeIndex = order.indexOf(narrativeId);
   const narrative = NARRATIVES[narrativeId];
 
-  // The reviews slide shows the shop's real rating and review count when reviews exist.
+  // The reviews slide shows only real figures from customers' reviews.
   let stats: NarrativeStat[] | undefined = narrative.stats;
   if (narrativeId === "reviews" && reviewSummary && reviewSummary.count > 0) {
     stats = [
       { value: reviewSummary.average, decimals: 1, suffix: "★", label: "Average rating" },
       { value: reviewSummary.count, suffix: "", label: reviewSummary.count === 1 ? "Customer review" : "Customer reviews" },
-      ...(narrative.stats ?? []).filter((stat) => stat.label === "Express delivery"),
     ];
   }
 

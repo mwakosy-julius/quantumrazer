@@ -4,17 +4,21 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { logoutAction } from "@/actions/auth.actions";
 import { getSearchSuggestionsQuery } from "@/actions/search.actions";
 import { QuantumRazerLogo } from "@/components/brand/QuantumRazerLogo";
-import { MegaMenu } from "@/components/layout/MegaMenu";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
-import { CONTACT, NAV_MAIN, type MegaMenuKey } from "@/lib/constants";
+import { CONTACT } from "@/lib/constants";
+import type { NavItem } from "@/lib/nav";
 import { useCartStore } from "@/store/cartStore";
 
-function linkIsActive(pathname: string, searchParams: URLSearchParams, href: string): boolean {
+function linkIsActive(
+  pathname: string,
+  searchParams: URLSearchParams,
+  href: string,
+): boolean {
   const u = new URL(href, "https://quantumrazer.local");
   if (u.pathname !== pathname) return false;
   for (const [k, v] of Array.from(u.searchParams.entries())) {
@@ -23,7 +27,15 @@ function linkIsActive(pathname: string, searchParams: URLSearchParams, href: str
   return true;
 }
 
-export function Navbar({ initialCartCount }: { initialCartCount: number }) {
+const DEFAULT_NAV: NavItem[] = [{ label: "Shop All", href: "/products" }];
+
+export function Navbar({
+  initialCartCount,
+  navItems = DEFAULT_NAV,
+}: {
+  initialCartCount: number;
+  navItems?: NavItem[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -31,8 +43,6 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
   const isAuthenticated = status === "authenticated";
   const user = session?.user;
 
-  const [megaKey, setMegaKey] = useState<MegaMenuKey | null>(null);
-  const megaTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -61,16 +71,6 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
 
-  const openMega = useCallback((key: MegaMenuKey) => {
-    if (megaTimer.current) clearTimeout(megaTimer.current);
-    megaTimer.current = setTimeout(() => setMegaKey(key), 300);
-  }, []);
-
-  const closeMega = useCallback(() => {
-    if (megaTimer.current) clearTimeout(megaTimer.current);
-    megaTimer.current = setTimeout(() => setMegaKey(null), 200);
-  }, []);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -89,7 +89,9 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
     }
     if (debounce.current) clearTimeout(debounce.current);
     debounce.current = setTimeout(() => {
-      void getSearchSuggestionsQuery(query).then(setSuggestions).catch(() => setSuggestions([]));
+      void getSearchSuggestionsQuery(query)
+        .then(setSuggestions)
+        .catch(() => setSuggestions([]));
     }, 300);
     return () => {
       if (debounce.current) clearTimeout(debounce.current);
@@ -117,7 +119,6 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
       className={`relative sticky top-0 z-[9999] w-full bg-white transition-shadow duration-200 ease-out ${
         scrolled ? "shadow-[0_1px_0_var(--grey-200)]" : ""
       }`}
-      onMouseLeave={closeMega}
     >
       <div className="relative mx-auto grid h-nav max-w-content grid-cols-[1fr_auto_1fr] items-center pl-6 pr-6">
         <div className="flex items-center gap-4">
@@ -130,7 +131,11 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
           >
             <span
               className="block h-0.5 w-[22px] bg-black transition-transform duration-200"
-              style={{ transform: menuOpen ? "translateY(6px) rotate(45deg)" : undefined }}
+              style={{
+                transform: menuOpen
+                  ? "translateY(6px) rotate(45deg)"
+                  : undefined,
+              }}
             />
             <span
               className="my-1 block h-0.5 w-[22px] bg-black transition-opacity duration-200"
@@ -138,17 +143,21 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             />
             <span
               className="block h-0.5 w-[22px] bg-black transition-transform duration-200"
-              style={{ transform: menuOpen ? "translateY(-6px) rotate(-45deg)" : undefined }}
+              style={{
+                transform: menuOpen
+                  ? "translateY(-6px) rotate(-45deg)"
+                  : undefined,
+              }}
             />
           </button>
           <QuantumRazerLogo size="nav" theme="light" />
         </div>
 
         <nav className="hidden items-center justify-center md:flex">
-          {NAV_MAIN.map((item) => {
+          {navItems.map((item) => {
             const active = linkIsActive(pathname, sp, item.href);
             return (
-              <div key={item.id} className="relative px-3 py-2" onMouseEnter={() => openMega(item.id)}>
+              <div key={item.href} className="relative px-3 py-2">
                 <Link
                   href={item.href}
                   className={`text-[15px] text-black ${active ? "font-medium" : "font-normal"}`}
@@ -167,12 +176,23 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             aria-label="Search"
             onClick={() => setSearchOpen((v) => !v)}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
               <path
                 d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm0-2a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z"
                 fill="currentColor"
               />
-              <path d="m16.5 16.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <path
+                d="m16.5 16.5 4 4"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
           <Link
@@ -180,7 +200,13 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             className="hidden text-black transition-colors duration-fast hover:text-grey-700 sm:block"
             aria-label="Wishlist"
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
               <path
                 d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
                 stroke="currentColor"
@@ -195,7 +221,13 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             aria-label="Open cart"
             onClick={openCart}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
               <path
                 d="M6 7h15l-1.5 9H7.5L6 7Zm0 0L5 3H2"
                 stroke="currentColor"
@@ -219,17 +251,26 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             >
               WhatsApp
             </a>
-            <Link href="/help" className="text-[13px] text-black hover:underline">
+            <Link
+              href="/help"
+              className="text-[13px] text-black hover:underline"
+            >
               Help
             </Link>
           </div>
 
           {!isAuthenticated ? (
             <div className="ml-2 hidden items-center gap-3 md:flex">
-              <Link href="/register" className="text-[13px] text-black hover:underline">
+              <Link
+                href="/register"
+                className="text-[13px] text-black hover:underline"
+              >
                 Join Us
               </Link>
-              <Link href="/login" className="text-[13px] text-black hover:underline">
+              <Link
+                href="/login"
+                className="text-[13px] text-black hover:underline"
+              >
                 Sign In
               </Link>
             </div>
@@ -243,17 +284,26 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
                 sideOffset={6}
               >
                 <DropdownMenu.Item asChild>
-                  <Link href="/account" className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100">
+                  <Link
+                    href="/account"
+                    className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100"
+                  >
                     My Orders
                   </Link>
                 </DropdownMenu.Item>
                 <DropdownMenu.Item asChild>
-                  <Link href="/account/profile" className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100">
+                  <Link
+                    href="/account/profile"
+                    className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100"
+                  >
                     Profile
                   </Link>
                 </DropdownMenu.Item>
                 <DropdownMenu.Item asChild>
-                  <Link href="/account/wishlist" className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100">
+                  <Link
+                    href="/account/wishlist"
+                    className="block px-3 py-2 text-[13px] text-black hover:bg-grey-100"
+                  >
                     Wishlist
                   </Link>
                 </DropdownMenu.Item>
@@ -269,8 +319,6 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
         </div>
       </div>
 
-      <MegaMenu menuKey={megaKey} onClose={closeMega} />
-
       <div
         className={`overflow-hidden border-b border-grey-200 bg-white transition-[max-height] duration-200 ease-out ${
           searchOpen ? "max-h-[min(360px,70vh)]" : "max-h-0 border-b-0"
@@ -284,12 +332,24 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
             submitSearch(query);
           }}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" className="shrink-0 text-grey-500" fill="none" aria-hidden>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            className="shrink-0 text-grey-500"
+            fill="none"
+            aria-hidden
+          >
             <path
               d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm0-2a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Z"
               fill="currentColor"
             />
-            <path d="m16.5 16.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <path
+              d="m16.5 16.5 4 4"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
           <input
             ref={searchInputRef}
@@ -309,7 +369,12 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
               onClick={() => setQuery("")}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
           ) : (
@@ -320,7 +385,12 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
               onClick={() => setSearchOpen(false)}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
           )}
@@ -342,7 +412,11 @@ export function Navbar({ initialCartCount }: { initialCartCount: number }) {
         )}
       </div>
 
-      <MobileNavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileNavDrawer
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        navItems={navItems}
+      />
     </header>
   );
 }

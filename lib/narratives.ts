@@ -56,6 +56,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   reviews: {
     id: "reviews",
+    requires: ["__real_reviews"],
     heroVideo: null,
     heroPoster: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1920&q=85&fit=crop",
     headline: ["Rated", "by our", "customers."],
@@ -67,11 +68,6 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     eyebrow: "Reviews",
     featuredSlug: "asus-rog-zephyrus-g16",
     accentWord: 0,
-    stats: [
-      { value: 4.9, decimals: 1, suffix: "★", label: "Average rating" },
-      { value: 30, suffix: "+", label: "Brands carried" },
-      { value: 48, suffix: "hr", label: "Express delivery" },
-    ],
   },
   carry: {
     id: "carry",

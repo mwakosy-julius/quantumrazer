@@ -1,6 +1,6 @@
 import { OrderStatus } from "@prisma/client";
 
-import { sendPaymentReceipt } from "@/lib/email/receipt";
+import { sendPaymentReceipt, sendSellerOrderAlert } from "@/lib/email/receipt";
 import { prisma } from "@/lib/prisma";
 import { getSnippe, snippeRefFromOrder } from "@/lib/snippe";
 
@@ -53,8 +53,8 @@ export async function confirmPaidOrder(orderNumber: string, paymentMethod?: stri
   });
 
   if (confirmed) {
-    // Receipt goes out exactly once, when the order first becomes paid.
-    await sendPaymentReceipt(order.id, paymentMethod);
+    // Receipt and seller alert go out exactly once, when the order first becomes paid.
+    await Promise.all([sendPaymentReceipt(order.id, paymentMethod), sendSellerOrderAlert(order.id, paymentMethod)]);
   }
   return confirmed;
 }

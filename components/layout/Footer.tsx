@@ -2,20 +2,11 @@ import Link from "next/link";
 
 import { QuantumRazerLogo } from "@/components/brand/QuantumRazerLogo";
 import { BRAND, CONTACT } from "@/lib/constants";
+import type { NavItem } from "@/lib/nav";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
-const cols: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Shop",
-    links: [
-      { label: "Laptops", href: "/products?category=laptops" },
-      { label: "Accessories", href: "/products?category=accessories" },
-      { label: "Laptop Bags", href: "/products?category=laptop-bags" },
-      { label: "Gadgets", href: "/products?category=gadgets" },
-      { label: "Sale", href: "/sale" },
-    ],
-  },
+const baseCols: { title: string; links: FooterLink[] }[] = [
   {
     title: "Help",
     links: [
@@ -29,21 +20,36 @@ const cols: { title: string; links: FooterLink[] }[] = [
   {
     title: "Contact",
     links: [
-      { label: `WhatsApp ${CONTACT.whatsappDisplay}`, href: CONTACT.whatsappUrl, external: true },
-      { label: `Instagram ${CONTACT.instagramHandle}`, href: CONTACT.instagramUrl, external: true },
+      {
+        label: `WhatsApp ${CONTACT.whatsappDisplay}`,
+        href: CONTACT.whatsappUrl,
+        external: true,
+      },
+      {
+        label: `Instagram ${CONTACT.instagramHandle}`,
+        href: CONTACT.instagramUrl,
+        external: true,
+      },
     ],
   },
   {
     title: "Company",
     links: [
-      { label: "Creators", href: "/creators" },
       { label: "Join Us", href: "/register" },
       { label: "Sign In", href: "/login" },
     ],
   },
 ];
 
-export function Footer() {
+export function Footer({
+  shopLinks = [{ label: "Shop All", href: "/products" }],
+}: {
+  shopLinks?: NavItem[];
+}) {
+  const cols = [
+    { title: "Shop", links: shopLinks as FooterLink[] },
+    ...baseCols,
+  ];
   return (
     <footer className="bg-black px-6 pb-8 pt-16 text-white md:px-[var(--content-padding)]">
       <div className="mx-auto max-w-content">
@@ -82,7 +88,9 @@ export function Footer() {
           <div className="flex flex-col flex-wrap items-center justify-between gap-4 md:flex-row">
             <div className="flex flex-col items-center gap-2 md:items-start">
               <QuantumRazerLogo size="footer" theme="dark" href="/" />
-              <p className="max-w-xs text-center text-[13px] text-[rgba(255,255,255,0.7)] md:text-left">{BRAND.tagline}</p>
+              <p className="max-w-xs text-center text-[13px] text-[rgba(255,255,255,0.7)] md:text-left">
+                {BRAND.tagline}
+              </p>
             </div>
             <p className="flex items-center gap-2 text-[13px] text-[rgba(255,255,255,0.7)]">
               <span aria-hidden>🌐</span> Tanzania
@@ -110,7 +118,10 @@ export function Footer() {
             <p className="text-[11px] tracking-[0.02em] text-[rgba(255,255,255,0.45)]">
               © {new Date().getFullYear()} Quantum Razer. All Rights Reserved
             </p>
-            <Link href="/help" className="text-[11px] text-[rgba(255,255,255,0.45)] hover:text-white">
+            <Link
+              href="/help"
+              className="text-[11px] text-[rgba(255,255,255,0.45)] hover:text-white"
+            >
               Help Centre
             </Link>
           </div>
