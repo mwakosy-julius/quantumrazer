@@ -9,13 +9,16 @@ export function WhatsAppButton() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin") || pathname.startsWith("/checkout")) return null;
 
+  // The laptop builder has its own WhatsApp order bar on phones.
+  const builderPage = pathname.startsWith("/build");
+
   return (
     <a
       href={CONTACT.whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Chat with us on WhatsApp, ${CONTACT.whatsappDisplay}`}
-      className="fixed bottom-5 right-5 z-[9000] flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-[15px] font-medium text-black shadow-lg transition-transform duration-150 hover:scale-105"
+      className={`fixed bottom-5 right-5 z-[9000] ${builderPage ? "hidden lg:flex" : "flex"} h-14 items-center gap-2 rounded-full bg-[#25D366] px-4 text-[15px] font-medium text-black shadow-lg transition-transform duration-150 hover:scale-105`}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path

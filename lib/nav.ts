@@ -13,6 +13,7 @@ const CATEGORY_NAV: { slug: string; label: string }[] = [
 ];
 
 const SHOP_ALL: NavItem = { label: "Shop All", href: "/products" };
+const BUILD: NavItem = { label: "Build a Laptop", href: "/build" };
 
 /** Category slugs that have at least one product for sale and in stock. */
 export const getInStockCategorySlugs = unstable_cache(
@@ -34,18 +35,19 @@ export const getInStockCategorySlugs = unstable_cache(
   { tags: ["products"], revalidate: 300 },
 );
 
-/** Shop menu: "Shop All" plus each category that currently has stock. */
+/** Shop menu: "Shop All", the laptop builder, then each category that currently has stock. */
 export async function getShopNav(): Promise<NavItem[]> {
   try {
     const have = new Set(await getInStockCategorySlugs());
     return [
       SHOP_ALL,
+      BUILD,
       ...CATEGORY_NAV.filter((c) => have.has(c.slug)).map((c) => ({
         label: c.label,
         href: `/products?category=${c.slug}`,
       })),
     ];
   } catch {
-    return [SHOP_ALL];
+    return [SHOP_ALL, BUILD];
   }
 }

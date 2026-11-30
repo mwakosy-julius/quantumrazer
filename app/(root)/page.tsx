@@ -1,4 +1,5 @@
 import { HomePageClient } from "@/components/home/HomePageClient";
+import { getBuilderPrices } from "@/lib/builder/prices";
 import { getProducts } from "@/lib/data/products";
 import { mapProductListRowToSummary } from "@/lib/mappers/product";
 import type { ReviewSummary } from "@/lib/narratives";
@@ -53,8 +54,11 @@ export default async function HomePage() {
     inStockCategories = null;
   }
 
+  const builderPrices = await getBuilderPrices();
+
   return (
     <HomePageClient
+      builderPrices={builderPrices}
       latestProducts={latest}
       reviewSummary={reviewSummary}
       inStockCategories={inStockCategories}

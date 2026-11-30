@@ -10,6 +10,7 @@ const nav = [
   { href: "/admin/products", label: "Products", icon: IconBox },
   { href: "/admin/orders", label: "Orders", icon: IconReceipt },
   { href: "/admin/customers", label: "Customers", icon: IconUsers },
+  { href: "/admin/builder", label: "Builder prices", icon: IconBox },
   { href: "/admin/settings", label: "Settings", icon: IconGear },
 ] as const;
 

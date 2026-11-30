@@ -16,6 +16,7 @@ const NARRATIVE_STORAGE_KEY = "qr_narrative_v2";
 import Link from "next/link";
 
 import { ProductRow } from "@/components/product/ProductRow";
+import type { BuilderPrices } from "@/lib/builder/catalog";
 import type { ProductSummary } from "@/types";
 
 import { CategoryGrid } from "./CategoryGrid";
@@ -27,12 +28,15 @@ type Props = {
   reviewSummary?: ReviewSummary | null;
   /** Category slugs with products in stock (null = unknown, show everything). */
   inStockCategories?: string[] | null;
+  /** Laptop builder prices for the "describe a laptop" card. */
+  builderPrices?: BuilderPrices;
 };
 
 export function HomePageClient({
   latestProducts = [],
   reviewSummary = null,
   inStockCategories = null,
+  builderPrices,
 }: Props) {
   const order = useMemo(() => {
     // The reviews slide needs real reviews; "__real_reviews" stands in for that like a category in stock.
@@ -86,7 +90,7 @@ export function HomePageClient({
         reviewSummary={reviewSummary}
         order={order}
       />
-      <ProductFinder />
+      <ProductFinder builderPrices={builderPrices} />
       {latestProducts.length > 0 && (
         <section className="mx-auto max-w-content px-6 py-14 md:px-[var(--content-padding)]">
           <div className="mb-8 flex items-end justify-between gap-4">

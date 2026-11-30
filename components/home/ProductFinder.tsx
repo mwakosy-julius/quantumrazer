@@ -4,17 +4,26 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   searchProductsQuick,
   type QuickSearchItem,
 } from "@/actions/search.actions";
+import { LaptopVisual } from "@/components/builder/LaptopVisual";
+import { DEFAULT_PRICES, type BuilderPrices } from "@/lib/builder/catalog";
+import { buildFromRequest, describe, parseRequest } from "@/lib/builder/engine";
 import { whatsappLink } from "@/lib/constants";
 import { imgProductCardPrimary } from "@/lib/images";
 
 const HEADING_WORDS = ["What", "are", "you", "looking", "for?"] as const;
-const QUICK_TERMS = ["Mouse", "Laptop Stand", "Backpack", "Wesley", "Gear"] as const;
+const QUICK_TERMS = [
+  "Gaming laptop under 3M",
+  "Student laptop",
+  "Mouse",
+  "Laptop Stand",
+  "Backpack",
+] as const;
 
 type Status = "idle" | "loading" | "done" | "error";
 
@@ -22,7 +31,7 @@ type Status = "idle" | "loading" | "done" | "error";
  * Search-first entry point: type what you want and matching products
  * animate in underneath, without leaving the page.
  */
-export function ProductFinder() {
+export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrices?: BuilderPrices }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState("");
@@ -32,6 +41,16 @@ export function ProductFinder() {
   const requestId = useRef(0);
 
   const term = query.trim();
+
+  // Describe-a-laptop: build a machine from the text as the customer types.
+  const built = useMemo(() => {
+    if (term.length < 3) return null;
+    const parsed = parseRequest(term);
+    if (!parsed.laptopIntent) return null;
+    const result = buildFromRequest(parsed, builderPrices);
+    return { config: result.config, info: describe(result.config, builderPrices) };
+  }, [term, builderPrices]);
+  const buildHref = `/build?q=${encodeURIComponent(term)}`;
 
   useEffect(() => {
     if (term.length < 2) {
@@ -61,7 +80,7 @@ export function ProductFinder() {
     return () => clearTimeout(timer);
   }, [term]);
 
-  const hasResults = status !== "idle";
+  const hasResults = status !== "idle" || built != null;
   const seeAllHref = `/search?q=${encodeURIComponent(term)}`;
 
   const ease = [0.16, 1, 0.3, 1] as const;
@@ -121,7 +140,7 @@ export function ProductFinder() {
             variants={rise}
             className="mt-3 text-[15px] text-grey-500 md:text-[17px]"
           >
-            Type a brand, a model or what you need it for.
+            Search the shop, or describe any laptop and we&apos;ll build it.
           </motion.p>
 
           <motion.form
@@ -140,7 +159,8 @@ export function ProductFinder() {
             className="mt-7 flex items-center gap-3 rounded-pill border border-grey-200 bg-white py-2 pl-5 pr-2 shadow-[0_8px_30px_rgba(0,0,0,0.06)] transition-colors focus-within:border-black"
             onSubmit={(e) => {
               e.preventDefault();
-              if (term) router.push(seeAllHref);
+              if (!term) return;
+              router.push(built && items.length === 0 ? buildHref : seeAllHref);
             }}
           >
             <svg
@@ -170,8 +190,8 @@ export function ProductFinder() {
               enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Mouse, laptop stand, backpack…"
-              aria-label="Search products"
+              placeholder="Backpack, mouse… or “laptop for editing, 2.5M”"
+              aria-label="Search products or describe a laptop"
               className="[&::-webkit-search-cancel-button]:hidden h-12 min-w-0 flex-1 border-0 bg-transparent text-[16px] text-black outline-none placeholder:text-grey-300"
             />
             {query && (
@@ -226,9 +246,59 @@ export function ProductFinder() {
               </motion.button>
             ))}
           </div>
+
+          <motion.div variants={rise} className="mt-6">
+            <Link
+              href="/build"
+              className="group inline-flex items-center gap-2 text-[15px] font-medium text-black"
+            >
+              <span className="rounded-pill bg-black px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">
+                New
+              </span>
+              Build your own laptop
+              <span className="transition-transform group-hover:translate-x-1" aria-hidden>
+                →
+              </span>
+            </Link>
+          </motion.div>
         </motion.div>
 
         <div className="mx-auto w-full max-w-content" aria-live="polite">
+          <AnimatePresence initial={false}>
+            {built && (
+              <motion.div
+                key="built"
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                transition={{ duration: 0.55, ease }}
+                className="mt-10"
+              >
+                <Link
+                  href={buildHref}
+                  className="group grid items-center gap-6 overflow-hidden rounded-[24px] bg-[#0c0c0e] p-5 text-white md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:p-8"
+                >
+                  <LaptopVisual config={built.config} />
+                  <div className="text-left">
+                    <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#fff]/55">
+                      Built for you
+                    </p>
+                    <h3 className="mt-2 text-[26px] font-black leading-tight md:text-[34px]">
+                      {built.info.name}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] text-[#fff]/70">{built.info.summary}</p>
+                    <p className="mt-4 text-[30px] font-black leading-none md:text-[36px]">
+                      TSh {built.info.price.toLocaleString("en-TZ")}
+                    </p>
+                    <p className="mt-1 text-[13px] text-[#fff]/55">Estimated · free delivery</p>
+                    <span className="mt-5 inline-flex h-12 items-center gap-2 rounded-pill bg-white px-5 text-[15px] font-semibold text-black transition-transform group-hover:translate-x-1">
+                      Customise it <span aria-hidden>→</span>
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <AnimatePresence mode="wait" initial={false}>
             {status === "loading" && items.length === 0 && (
               <motion.div
@@ -335,7 +405,8 @@ export function ProductFinder() {
             )}
 
             {(status === "done" || status === "error") &&
-              items.length === 0 && (
+              items.length === 0 &&
+              !built && (
                 <motion.p
                   key="empty"
                   initial={{ opacity: 0, y: 8 }}
