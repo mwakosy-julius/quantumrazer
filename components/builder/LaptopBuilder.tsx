@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -39,6 +40,9 @@ const EXAMPLES = [
   "ThinkPad i7 16GB for office",
   "Coding laptop, light, 1TB",
 ];
+
+/** Free Unsplash photo: a laptop lit up in colour in the dark. */
+const HERO_BG = "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=2000&q=80&fit=crop";
 
 const BUDGET_MIN = 500_000;
 const BUDGET_MAX = 8_000_000;
@@ -176,13 +180,38 @@ export function LaptopBuilder({
   return (
     <div className="bg-white pb-28 lg:pb-16">
       {/* Prompt */}
-      <section className="bg-white px-6 pb-4 pt-12 text-black md:px-[var(--content-padding)] md:pt-16">
-        <div className="mx-auto max-w-3xl text-center">
+      <section className="relative overflow-hidden px-6 pb-14 pt-14 text-white md:px-[var(--content-padding)] md:pb-20 md:pt-20">
+        {/* Background photo: a laptop glowing in colour, slowly zooming out */}
+        <motion.div
+          aria-hidden
+          className="absolute inset-0"
+          initial={{ scale: reduce ? 1 : 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 2.4, ease }}
+        >
+          <Image
+            src={HERO_BG}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_60%]"
+          />
+        </motion.div>
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0.72) 100%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-3xl text-center">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
-            className="text-[13px] font-medium uppercase tracking-[0.18em] text-grey-500"
+            className="text-[13px] font-medium uppercase tracking-[0.18em] text-[#fff]/75"
           >
             Laptop builder
           </motion.p>
@@ -190,7 +219,7 @@ export function LaptopBuilder({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease, delay: 0.05 }}
-            className="mt-3 text-[36px] font-black leading-[1.03] md:text-[60px]"
+            className="mt-3 text-[36px] font-black leading-[1.03] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] md:text-[64px]"
           >
             Describe it. We build it.
           </motion.h1>
@@ -198,7 +227,7 @@ export function LaptopBuilder({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-[15px] text-grey-500 md:text-[17px]"
+            className="mt-3 text-[15px] text-[#fff]/85 md:text-[17px]"
           >
             Type any laptop, any specs, any budget. Then play with the parts until it&apos;s yours.
           </motion.p>
@@ -210,7 +239,7 @@ export function LaptopBuilder({
               e.preventDefault();
               runPrompt(prompt);
             }}
-            className="mt-7 flex items-center gap-2 rounded-pill border-2 border-black bg-white py-1.5 pl-5 pr-1.5 text-black shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
+            className="mt-8 flex items-center gap-2 rounded-pill bg-white py-1.5 pl-5 pr-1.5 text-black shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
           >
             <input
               value={prompt}
@@ -230,7 +259,7 @@ export function LaptopBuilder({
                 key={ex}
                 type="button"
                 onClick={() => runPrompt(ex)}
-                className="min-h-[36px] rounded-pill border border-grey-200 px-3.5 text-[13px] text-black transition-colors hover:border-black"
+                className="min-h-[36px] rounded-pill border border-[#fff]/30 bg-[#fff]/10 px-3.5 text-[13px] text-white backdrop-blur-sm transition-colors hover:border-[#fff] hover:bg-[#fff]/20"
               >
                 {ex}
               </button>
@@ -239,7 +268,7 @@ export function LaptopBuilder({
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-content gap-10 px-6 pt-10 md:px-[var(--content-padding)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="mx-auto grid max-w-content gap-10 px-6 pt-12 md:px-[var(--content-padding)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         {/* Machine */}
         <div className="lg:sticky lg:top-[calc(var(--nav-height)+16px)] lg:self-start">
           <div className="relative overflow-hidden rounded-[24px] bg-[#f4f5f7] px-5 pb-6 pt-8 text-black md:px-8">
