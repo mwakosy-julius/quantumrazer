@@ -35,7 +35,7 @@ export const getInStockCategorySlugs = unstable_cache(
   { tags: ["products"], revalidate: 300 },
 );
 
-/** Shop menu: "Shop All", the laptop builder, then each category that currently has stock. */
+/** Shop links: "Shop All", the laptop builder, then each category that currently has stock. The top bar leaves out the builder; the footer keeps it. */
 export async function getShopNav(): Promise<NavItem[]> {
   try {
     const have = new Set(await getInStockCategorySlugs());

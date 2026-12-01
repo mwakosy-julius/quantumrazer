@@ -40,6 +40,8 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [cartCount, navItems] = await Promise.all([getCartItemCount(), getShopNav()]);
+  // The laptop builder stays in the footer but not in the top bar.
+  const topBarItems = navItems.filter((item) => item.href !== "/build");
 
   return (
     <html lang="en">
@@ -47,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Providers>
           <AnnouncementBar />
           <Suspense fallback={<div className="h-[60px] border-b border-grey-200 bg-white" aria-hidden />}>
-            <Navbar initialCartCount={cartCount} navItems={navItems} />
+            <Navbar initialCartCount={cartCount} navItems={topBarItems} />
           </Suspense>
           <main className="min-h-[50vh]">{children}</main>
           <Footer shopLinks={navItems} />
