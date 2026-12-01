@@ -11,7 +11,7 @@ import {
   type QuickSearchItem,
 } from "@/actions/search.actions";
 import { LaptopVisual } from "@/components/builder/LaptopVisual";
-import { LaptopPhoto } from "@/components/builder/RealLaptops";
+import { LaptopPhoto, RealLaptopStage } from "@/components/builder/RealLaptops";
 import { DEFAULT_PRICES, type BuilderPrices } from "@/lib/builder/catalog";
 import { buildFromRequest, describe, parseRequest } from "@/lib/builder/engine";
 import { matchRealLaptops } from "@/lib/builder/models";
@@ -281,7 +281,7 @@ export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrice
                   href={buildHref}
                   className="group grid items-center gap-6 overflow-hidden rounded-[24px] bg-[#0c0c0e] p-5 text-white md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:p-8"
                 >
-                  <LaptopVisual config={built.config} />
+                  {built.real ? <RealLaptopStage match={built.real} /> : <LaptopVisual config={built.config} />}
                   <div className="text-left">
                     <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#fff]/55">
                       Built for you

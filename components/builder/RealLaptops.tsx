@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 import type { BuildConfig } from "@/lib/builder/catalog";
 import { configOf, realOrderText, realSummary, type RealLaptop, type RealMatch } from "@/lib/builder/models";
@@ -33,18 +32,43 @@ export function LaptopPhoto({ laptop, sizes }: { laptop: RealLaptop; sizes: stri
   );
 }
 
+/**
+ * Big photo of a real laptop for dark cards: the product photo on a light
+ * panel, or the drawn laptop when there is no photo.
+ */
+export function RealLaptopStage({ match }: { match: RealMatch }) {
+  const m = match.laptop;
+  if (!m.photo) return <LaptopVisual config={{ ...configOf(m), color: m.brand === "apple" ? "silver" : "black" }} />;
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={m.id}
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, transition: { duration: 0.15 } }}
+        transition={{ duration: 0.45, ease }}
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-white"
+      >
+        <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 560px, 90vw" className="object-contain p-4" priority />
+        <span className="absolute bottom-3 left-3 max-w-[85%] truncate rounded-pill bg-[#111]/85 px-3 py-1 text-[12px] font-medium text-[#fff]">
+          {m.name}
+        </span>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 type Props = {
   matches: RealMatch[];
+  /** Which match is shown large (0 = closest). */
+  pick: number;
+  onPick: (index: number) => void;
   shareUrl: string;
   onUse: (config: BuildConfig, name: string) => void;
 };
 
 /** The real laptops closest to the customer's build, with order and "use these specs" buttons. */
-export function RealLaptops({ matches, shareUrl, onUse }: Props) {
-  const [pick, setPick] = useState(0);
-  const ids = matches.map((m) => m.laptop.id).join(",");
-  useEffect(() => setPick(0), [ids]);
-
+export function RealLaptops({ matches, pick, onPick, shareUrl, onUse }: Props) {
   if (matches.length === 0) return null;
   const main = matches[Math.min(pick, matches.length - 1)];
   const others = matches.filter((m) => m !== main);
@@ -117,7 +141,7 @@ export function RealLaptops({ matches, shareUrl, onUse }: Props) {
             <button
               key={o.laptop.id}
               type="button"
-              onClick={() => setPick(matches.indexOf(o))}
+              onClick={() => onPick(matches.indexOf(o))}
               className="flex items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-[#f4f5f7]"
             >
               <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f4f5f7]">

@@ -30,7 +30,7 @@ import { matchRealLaptops } from "@/lib/builder/models";
 import { whatsappLink } from "@/lib/constants";
 
 import { LaptopVisual } from "./LaptopVisual";
-import { RealLaptops } from "./RealLaptops";
+import { RealLaptopStage, RealLaptops } from "./RealLaptops";
 
 const EXAMPLES = [
   "Gaming laptop under 3M with RTX 4060",
@@ -80,6 +80,10 @@ export function LaptopBuilder({
 
   const info = useMemo(() => describe(config, prices), [config, prices]);
   const realMatches = useMemo(() => matchRealLaptops(config, prices, budget), [config, prices, budget]);
+  const [realPick, setRealPick] = useState(0);
+  const realIds = realMatches.map((m) => m.laptop.id).join(",");
+  useEffect(() => setRealPick(0), [realIds]);
+  const shownReal = realMatches[Math.min(realPick, realMatches.length - 1)];
   const refurbPrice = priceOf({ ...config, condition: "refurb" }, prices);
   const newPrice = priceOf({ ...config, condition: "new" }, prices);
   const query = configToQuery(config, budget ?? undefined);
@@ -241,7 +245,7 @@ export function LaptopBuilder({
           <div className="relative overflow-hidden rounded-[24px] bg-[#0c0c0e] px-5 pb-6 pt-8 text-white md:px-8">
             <PurposeGlow purpose={config.purpose} />
             <div className="relative">
-              <LaptopVisual config={config} />
+              {shownReal ? <RealLaptopStage match={shownReal} /> : <LaptopVisual config={config} />}
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={info.name}
@@ -341,6 +345,8 @@ export function LaptopBuilder({
         <div className="text-black">
           <RealLaptops
             matches={realMatches}
+            pick={realPick}
+            onPick={setRealPick}
             shareUrl={shareUrl}
             onUse={(next, name) => {
               setConfig({ ...next, purpose: config.purpose, color: config.color });
