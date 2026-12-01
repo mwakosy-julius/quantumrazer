@@ -9,7 +9,6 @@ export const IN_STOCK_PLAN: { slug: string; price: number; stock: number[] }[] =
     { slug: "laptop-stand-aluminium", price: 25_000, stock: [4] },
     { slug: "wesley-backpack-premium", price: 60_000, stock: [5] },
     { slug: "gear-backpack-tech", price: 35_000, stock: [3] },
-    { slug: "test-pen", price: 1_000, stock: [20] },
   ];
 
 export const TEST_PEN = {
@@ -69,12 +68,11 @@ export async function ensureTestPen(): Promise<"created" | "exists"> {
 }
 
 /**
- * One-off catalogue tidy-up: add the test pen, keep only the products in
+ * One-off catalogue tidy-up: keep only the products in
  * IN_STOCK_PLAN (with their price and stock), hide every other product with
  * stock 0, and delete the demo reviews that came with the starter data.
  */
 export async function syncCatalog() {
-  const pen = await ensureTestPen();
   const products = await prisma.product.findMany({
     where: { slug: { in: IN_STOCK_PLAN.map((p) => p.slug) } },
     include: { variants: { orderBy: { sku: "asc" } } },
@@ -127,7 +125,6 @@ export async function syncCatalog() {
   });
 
   return {
-    pen,
     kept,
     hiddenProducts: hidden,
     demoReviewsDeleted: demoReviews.count,

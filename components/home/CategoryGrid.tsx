@@ -56,20 +56,30 @@ const CARD_CATEGORY: Record<CategoryCardKey, string> = {
   gadgets: "gadgets",
 };
 
+/** Where a laptop tile goes when there are no laptops in stock. */
+const BUILDER_HREF: Partial<Record<CategoryCardKey, string>> = {
+  creator: "/build?purpose=creator",
+  gaming: "/build?purpose=gaming",
+};
+
 type Props = {
   narrativeId: NarrativeId;
-  /** Category slugs with products in stock; null shows every tile. */
+  /** Category slugs with products in stock; null means unknown. */
   inStockCategories?: string[] | null;
 };
 
 export function CategoryGrid({ narrativeId, inStockCategories = null }: Props) {
   const { ref, isVisible } = useScrollReveal(0.12);
 
+  // All five tiles always show. While no laptops are in stock, the laptop
+  // tiles open the laptop builder so customers can still order one.
   const cards: CardDef[] = useMemo(() => {
     const have = inStockCategories ? new Set(inStockCategories) : null;
-    return CATEGORY_ORDER_BY_NARRATIVE[narrativeId]
-      .filter((key) => !have || have.has(CARD_CATEGORY[key]))
-      .map((key) => ({ key, ...CARD_DEFS[key] }));
+    return CATEGORY_ORDER_BY_NARRATIVE[narrativeId].map((key) => {
+      const card = { key, ...CARD_DEFS[key] };
+      if (have && !have.has(CARD_CATEGORY[key]) && BUILDER_HREF[key]) card.shopHref = BUILDER_HREF[key]!;
+      return card;
+    });
   }, [narrativeId, inStockCategories]);
 
   const delays = [0, 80, 160, 240, 320];
