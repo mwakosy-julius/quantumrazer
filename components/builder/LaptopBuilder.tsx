@@ -1,6 +1,11 @@
 "use client";
 
-import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -41,17 +46,21 @@ const EXAMPLES = [
   "Coding laptop, light, 1TB",
 ];
 
-/** Free Unsplash photo: a laptop lit up in colour in the dark. */
-const HERO_BG = "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=2000&q=80&fit=crop";
+/** Free Unsplash photo: friends excited around a laptop. */
+const HERO_BG =
+  "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?w=2000&q=80&fit=crop";
 
 const BUDGET_MIN = 500_000;
-const BUDGET_MAX = 8_000_000;
+const BUDGET_MAX = 5_000_000;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const tsh = (n: number) => `TSh ${Math.round(n).toLocaleString("en-TZ")}`;
 const shortTsh = (n: number) => {
   const a = Math.abs(n);
-  const s = a >= 1_000_000 ? `${(a / 1_000_000).toFixed(a % 1_000_000 ? 2 : 0).replace(/\.?0+$/, "")}M` : `${Math.round(a / 1000)}k`;
+  const s =
+    a >= 1_000_000
+      ? `${(a / 1_000_000).toFixed(a % 1_000_000 ? 2 : 0).replace(/\.?0+$/, "")}M`
+      : `${Math.round(a / 1000)}k`;
   return `${n < 0 ? "−" : "+"}${s}`;
 };
 
@@ -83,7 +92,10 @@ export function LaptopBuilder({
   const [origin, setOrigin] = useState("https://www.quantumrazer.com");
 
   const info = useMemo(() => describe(config, prices), [config, prices]);
-  const realMatches = useMemo(() => matchRealLaptops(config, prices, budget), [config, prices, budget]);
+  const realMatches = useMemo(
+    () => matchRealLaptops(config, prices, budget),
+    [config, prices, budget],
+  );
   const [realPick, setRealPick] = useState(0);
   const realIds = realMatches.map((m) => m.laptop.id).join(",");
   useEffect(() => setRealPick(0), [realIds]);
@@ -111,7 +123,11 @@ export function LaptopBuilder({
     Object.fromEntries(keys.map((k) => [k, c[k]])) as Partial<BuildConfig>;
 
   /** Rebuild from the purpose preset, keeping must-haves, and fit the budget. */
-  const refit = (b: number, c: BuildConfig = config, keys: ConfigKey[] = locked) => {
+  const refit = (
+    b: number,
+    c: BuildConfig = config,
+    keys: ConfigKey[] = locked,
+  ) => {
     const start = {
       ...defaultConfig(c.purpose),
       brand: c.brand,
@@ -133,26 +149,39 @@ export function LaptopBuilder({
     setConfig(result.config);
     setLocked(result.locked);
     setBudget(result.budget ?? null);
-    const extra =
-      !parsed.laptopIntent
-        ? ["That sounds like an accessory. Here is a laptop anyway, or search the shop for it."]
-        : result.locked.length === 0 && !result.budget && !parsed.purpose
-          ? ["Tip: add what it's for and a budget, e.g. “editing, under 2.5M”."]
-          : [];
+    const extra = !parsed.laptopIntent
+      ? [
+          "That sounds like an accessory. Here is a laptop anyway, or search the shop for it.",
+        ]
+      : result.locked.length === 0 && !result.budget && !parsed.purpose
+        ? ["Tip: add what it's for and a budget, e.g. “editing, under 2.5M”."]
+        : [];
     showNotes([...result.notes, ...extra]);
   };
 
   const choosePart = (group: PartGroup, id: string) => {
     if (config[group] === id) return;
-    const { config: next, changes } = normalize({ ...config, [group]: id }, new Set<ConfigKey>([group]));
-    const moved = (Object.keys(next) as ConfigKey[]).filter((k) => k !== group && next[k] !== config[k]);
-    setLocked((prev) => Array.from(new Set([...prev.filter((k) => !moved.includes(k)), group])));
+    const { config: next, changes } = normalize(
+      { ...config, [group]: id },
+      new Set<ConfigKey>([group]),
+    );
+    const moved = (Object.keys(next) as ConfigKey[]).filter(
+      (k) => k !== group && next[k] !== config[k],
+    );
+    setLocked((prev) =>
+      Array.from(new Set([...prev.filter((k) => !moved.includes(k)), group])),
+    );
     setConfig(next);
     showNotes(changes);
   };
 
   const choosePurpose = (p: Purpose) => {
-    const base: BuildConfig = { ...defaultConfig(p), brand: config.brand, condition: config.condition, color: config.color };
+    const base: BuildConfig = {
+      ...defaultConfig(p),
+      brand: config.brand,
+      condition: config.condition,
+      color: config.color,
+    };
     setLocked([]);
     if (budget) {
       const fit = fitToBudget(base, budget, new Set(), prices);
@@ -181,7 +210,7 @@ export function LaptopBuilder({
     <div className="bg-white pb-28 lg:pb-16">
       {/* Prompt */}
       <section className="relative overflow-hidden px-6 pb-14 pt-14 text-white md:px-[var(--content-padding)] md:pb-20 md:pt-20">
-        {/* Background photo: a laptop glowing in colour, slowly zooming out */}
+        {/* Background photo: people around a laptop, slowly zooming out */}
         <motion.div
           aria-hidden
           className="absolute inset-0"
@@ -195,7 +224,7 @@ export function LaptopBuilder({
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[center_60%]"
+            className="object-cover object-[65%_30%] md:object-[center_35%]"
           />
         </motion.div>
         <div
@@ -203,67 +232,73 @@ export function LaptopBuilder({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.5) 45%, rgba(0,0,0,0.72) 100%)",
+              "linear-gradient(90deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.15) 80%), linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 40%, rgba(0,0,0,0.45) 100%)",
           }}
         />
-        <div className="relative mx-auto max-w-3xl text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
-            className="text-[13px] font-medium uppercase tracking-[0.18em] text-[#fff]/75"
-          >
-            Laptop builder
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease, delay: 0.05 }}
-            className="mt-3 text-[36px] font-black leading-[1.03] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] md:text-[64px]"
-          >
-            Describe it. We build it.
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-[15px] text-[#fff]/85 md:text-[17px]"
-          >
-            Type any laptop, any specs, any budget. Then play with the parts until it&apos;s yours.
-          </motion.p>
-          <motion.form
-            initial={{ opacity: 0, y: 20, scaleX: 0.7 }}
-            animate={{ opacity: 1, y: 0, scaleX: 1 }}
-            transition={{ duration: 0.7, ease, delay: 0.15 }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              runPrompt(prompt);
-            }}
-            className="mt-8 flex items-center gap-2 rounded-pill bg-white py-1.5 pl-5 pr-1.5 text-black shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
-          >
-            <input
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="e.g. gaming laptop under 3M, RTX 4060, 1TB"
-              aria-label="Describe the laptop you want"
-              enterKeyHint="go"
-              className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-grey-500"
-            />
-            <button type="submit" className="h-12 shrink-0 rounded-pill bg-black px-5 text-[15px] font-medium text-white transition-opacity hover:opacity-80">
-              Build it
-            </button>
-          </motion.form>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {EXAMPLES.map((ex) => (
+        <div className="relative mx-auto max-w-content text-center md:text-left">
+          <div className="max-w-[48rem]">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease }}
+              className="text-[13px] font-medium uppercase tracking-[0.18em] text-[#fff]/75"
+            >
+              Laptop builder
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease, delay: 0.05 }}
+              className="mt-3 text-[36px] font-black leading-[1.03] [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] md:text-[58px]"
+            >
+              Describe it. We build it.
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="mt-3 text-[15px] text-[#fff]/85 md:text-[17px]"
+            >
+              Type any laptop, any specs, any budget. Then play with the parts
+              until it&apos;s yours.
+            </motion.p>
+            <motion.form
+              initial={{ opacity: 0, y: 20, scaleX: 0.7 }}
+              animate={{ opacity: 1, y: 0, scaleX: 1 }}
+              transition={{ duration: 0.7, ease, delay: 0.15 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                runPrompt(prompt);
+              }}
+              className="mt-8 flex items-center gap-2 rounded-pill bg-white py-1.5 pl-5 pr-1.5 text-black shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
+            >
+              <input
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="e.g. gaming laptop under 3M, RTX 4060, 1TB"
+                aria-label="Describe the laptop you want"
+                enterKeyHint="go"
+                className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-grey-500"
+              />
               <button
-                key={ex}
-                type="button"
-                onClick={() => runPrompt(ex)}
-                className="min-h-[36px] rounded-pill border border-[#fff]/30 bg-[#fff]/10 px-3.5 text-[13px] text-white backdrop-blur-sm transition-colors hover:border-[#fff] hover:bg-[#fff]/20"
+                type="submit"
+                className="h-12 shrink-0 rounded-pill bg-black px-5 text-[15px] font-medium text-white transition-opacity hover:opacity-80"
               >
-                {ex}
+                Build it
               </button>
-            ))}
+            </motion.form>
+            <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+              {EXAMPLES.map((ex) => (
+                <button
+                  key={ex}
+                  type="button"
+                  onClick={() => runPrompt(ex)}
+                  className="min-h-[36px] rounded-pill border border-[#fff]/30 bg-[#fff]/10 px-3.5 text-[13px] text-white backdrop-blur-sm transition-colors hover:border-[#fff] hover:bg-[#fff]/20"
+                >
+                  {ex}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -274,7 +309,11 @@ export function LaptopBuilder({
           <div className="relative overflow-hidden rounded-[24px] bg-[#f4f5f7] px-5 pb-6 pt-8 text-black md:px-8">
             <PurposeGlow purpose={config.purpose} />
             <div className="relative">
-              {shownReal ? <RealLaptopStage match={shownReal} /> : <LaptopVisual config={config} />}
+              {shownReal ? (
+                <RealLaptopStage match={shownReal} />
+              ) : (
+                <LaptopVisual config={config} />
+              )}
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={info.name}
@@ -284,28 +323,39 @@ export function LaptopBuilder({
                   transition={{ duration: 0.35, ease }}
                   className="mt-4"
                 >
-                  <h2 className="text-[26px] font-black leading-tight md:text-[32px]">{info.name}</h2>
+                  <h2 className="text-[26px] font-black leading-tight md:text-[32px]">
+                    {info.name}
+                  </h2>
                 </motion.div>
               </AnimatePresence>
               <p className="mt-1 text-[14px] text-grey-500">{info.summary}</p>
 
               <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.12em] text-grey-500">Estimated price</p>
+                  <p className="text-[12px] uppercase tracking-[0.12em] text-grey-500">
+                    Estimated price
+                  </p>
                   <p className="text-[34px] font-black leading-none md:text-[40px]">
                     <AnimatedNumber value={info.price} format={tsh} />
                   </p>
                   <p className="mt-1.5 text-[13px] text-grey-500">
-                    {config.condition === "new" ? `Refurbished: ${tsh(refurbPrice)}` : `Brand new: ${tsh(newPrice)}`} · Free delivery
+                    {config.condition === "new"
+                      ? `Refurbished: ${tsh(refurbPrice)}`
+                      : `Brand new: ${tsh(newPrice)}`}{" "}
+                    · Free delivery
                   </p>
                 </div>
                 <div className="flex gap-4 text-right text-[13px] text-grey-500">
                   <div>
-                    <p className="text-[20px] font-bold text-black">≈{info.batteryHours}h</p>
+                    <p className="text-[20px] font-bold text-black">
+                      ≈{info.batteryHours}h
+                    </p>
                     battery
                   </div>
                   <div>
-                    <p className="text-[20px] font-bold text-black">{info.weightKg.toFixed(1)}kg</p>
+                    <p className="text-[20px] font-bold text-black">
+                      {info.weightKg.toFixed(1)}kg
+                    </p>
                     weight
                   </div>
                 </div>
@@ -315,14 +365,21 @@ export function LaptopBuilder({
                 <div className="mt-4 rounded-xl bg-white px-4 py-3 text-[13px]">
                   {overBy > 0 ? (
                     <span>
-                      <span className="text-[#c0392b]">{tsh(overBy)} over your {tsh(budget)} budget.</span>{" "}
-                      <button type="button" className="underline" onClick={() => showNotes(refit(budget).notes)}>
+                      <span className="text-[#c0392b]">
+                        {tsh(overBy)} over your {tsh(budget)} budget.
+                      </span>{" "}
+                      <button
+                        type="button"
+                        className="underline"
+                        onClick={() => showNotes(refit(budget).notes)}
+                      >
                         Rebalance to budget
                       </button>
                     </span>
                   ) : (
                     <span className="text-[#1d7a46]">
-                      {tsh(budget - info.price)} under your {tsh(budget)} budget.
+                      {tsh(budget - info.price)} under your {tsh(budget)}{" "}
+                      budget.
                     </span>
                   )}
                 </div>
@@ -338,13 +395,18 @@ export function LaptopBuilder({
               {info.goodFor.length > 0 && (
                 <div className="mt-5 flex flex-wrap gap-2">
                   {info.goodFor.map((g) => (
-                    <span key={g} className="rounded-pill border border-grey-200 bg-white px-3 py-1 text-[12px] text-black">
+                    <span
+                      key={g}
+                      className="rounded-pill border border-grey-200 bg-white px-3 py-1 text-[12px] text-black"
+                    >
                       {g}
                     </span>
                   ))}
                 </div>
               )}
-              <p className="mt-4 text-[13px] text-grey-500">Similar to: {info.similarTo}</p>
+              <p className="mt-4 text-[13px] text-grey-500">
+                Similar to: {info.similarTo}
+              </p>
 
               <div className="mt-6 hidden gap-3 lg:flex">
                 <a
@@ -364,7 +426,8 @@ export function LaptopBuilder({
                 </button>
               </div>
               <p className="mt-3 text-[12px] text-grey-500">
-                Prices are estimates. We confirm the exact model, price and delivery time on WhatsApp.
+                Prices are estimates. We confirm the exact model, price and
+                delivery time on WhatsApp.
               </p>
             </div>
           </div>
@@ -378,7 +441,11 @@ export function LaptopBuilder({
             onPick={setRealPick}
             shareUrl={shareUrl}
             onUse={(next, name) => {
-              setConfig({ ...next, purpose: config.purpose, color: config.color });
+              setConfig({
+                ...next,
+                purpose: config.purpose,
+                color: config.color,
+              });
               setLocked(["cpu", "gpu", "ram", "ssd", "size", "display"]);
               showNotes([`Parts set to match the ${name}.`]);
             }}
@@ -413,28 +480,45 @@ export function LaptopBuilder({
                   type="button"
                   onClick={() => choosePurpose(p.id)}
                   className={`rounded-2xl border px-3.5 py-3 text-left transition-colors ${
-                    config.purpose === p.id ? "border-black bg-black text-white" : "border-grey-200 hover:border-black"
+                    config.purpose === p.id
+                      ? "border-black bg-black text-white"
+                      : "border-grey-200 hover:border-black"
                   }`}
                 >
-                  <span className="block text-[15px] font-semibold">{p.label}</span>
-                  <span className={`block text-[12px] ${config.purpose === p.id ? "text-[#fff]/70" : "text-grey-500"}`}>{p.blurb}</span>
+                  <span className="block text-[15px] font-semibold">
+                    {p.label}
+                  </span>
+                  <span
+                    className={`block text-[12px] ${config.purpose === p.id ? "text-[#fff]/70" : "text-grey-500"}`}
+                  >
+                    {p.blurb}
+                  </span>
                 </button>
               ))}
             </div>
           </Group>
 
-          <Group title="Budget" aside={budget != null ? tsh(budget) : "No limit"}>
+          <Group
+            title="Budget"
+            aside={budget != null ? tsh(budget) : "No limit"}
+          >
             <input
               type="range"
               min={BUDGET_MIN}
               max={BUDGET_MAX}
               step={50_000}
-              value={budget ?? BUDGET_MAX}
+              value={Math.min(budget ?? BUDGET_MAX, BUDGET_MAX)}
               onChange={(e) => {
                 const b = Number(e.target.value);
                 setBudget(b);
                 const fit = refit(b);
-                showNotes(fit.overBudget ? [`The lowest we can build${locked.length ? " with your must-haves" : ""} is ${tsh(priceOf(fit.config, prices))}.`] : fit.notes);
+                showNotes(
+                  fit.overBudget
+                    ? [
+                        `The lowest we can build${locked.length ? " with your must-haves" : ""} is ${tsh(priceOf(fit.config, prices))}.`,
+                      ]
+                    : fit.notes,
+                );
               }}
               aria-label="Budget"
               className="w-full accent-black"
@@ -442,7 +526,14 @@ export function LaptopBuilder({
             <div className="mt-1 flex justify-between text-[12px] text-grey-500">
               <span>{tsh(BUDGET_MIN)}</span>
               {budget != null ? (
-                <button type="button" className="underline" onClick={() => { setBudget(null); showNotes([]); }}>
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => {
+                    setBudget(null);
+                    showNotes([]);
+                  }}
+                >
                   Remove budget
                 </button>
               ) : (
@@ -461,11 +552,25 @@ export function LaptopBuilder({
               <div className="flex flex-wrap gap-2">
                 {options.map((o) => {
                   const active = config[group] === o.id;
-                  const trial = normalize({ ...config, [group]: o.id }, new Set<ConfigKey>([group])).config;
-                  const swaps = (Object.keys(trial) as ConfigKey[]).some((k) => k !== group && trial[k] !== config[k]);
-                  const factor = ((prices.brands[config.brand] ?? 100) / 100) * (config.condition === "refurb" ? prices.refurbPercent / 100 : 1);
+                  const trial = normalize(
+                    { ...config, [group]: o.id },
+                    new Set<ConfigKey>([group]),
+                  ).config;
+                  const swaps = (Object.keys(trial) as ConfigKey[]).some(
+                    (k) => k !== group && trial[k] !== config[k],
+                  );
+                  const factor =
+                    ((prices.brands[config.brand] ?? 100) / 100) *
+                    (config.condition === "refurb"
+                      ? prices.refurbPercent / 100
+                      : 1);
                   const delta =
-                    Math.round((((prices.parts[`${group}:${o.id}`] ?? 0) - (prices.parts[`${group}:${config[group]}`] ?? 0)) * factor) / 10_000) * 10_000;
+                    Math.round(
+                      (((prices.parts[`${group}:${o.id}`] ?? 0) -
+                        (prices.parts[`${group}:${config[group]}`] ?? 0)) *
+                        factor) /
+                        10_000,
+                    ) * 10_000;
                   return (
                     <motion.button
                       key={o.id}
@@ -473,12 +578,20 @@ export function LaptopBuilder({
                       whileTap={{ scale: 0.96 }}
                       onClick={() => choosePart(group, o.id)}
                       className={`min-h-[52px] rounded-2xl border px-3.5 py-2 text-left transition-colors ${
-                        active ? "border-black bg-black text-white" : "border-grey-200 bg-white hover:border-black"
+                        active
+                          ? "border-black bg-black text-white"
+                          : "border-grey-200 bg-white hover:border-black"
                       }`}
                     >
-                      <span className="block text-[14px] font-semibold leading-tight">{o.label}</span>
-                      <span className={`block text-[12px] ${active ? "text-[#fff]/70" : "text-grey-500"}`}>
-                        {active ? o.hint ?? "Selected" : `${delta === 0 ? "Same price" : shortTsh(delta)}${swaps ? " · adjusts parts" : ""}`}
+                      <span className="block text-[14px] font-semibold leading-tight">
+                        {o.label}
+                      </span>
+                      <span
+                        className={`block text-[12px] ${active ? "text-[#fff]/70" : "text-grey-500"}`}
+                      >
+                        {active
+                          ? (o.hint ?? "Selected")
+                          : `${delta === 0 ? "Same price" : shortTsh(delta)}${swaps ? " · adjusts parts" : ""}`}
                       </span>
                     </motion.button>
                   );
@@ -495,7 +608,9 @@ export function LaptopBuilder({
                   active={config.brand === b.id}
                   onClick={() => {
                     setConfig({ ...config, brand: b.id });
-                    setLocked((prev) => Array.from(new Set([...prev, "brand" as ConfigKey])));
+                    setLocked((prev) =>
+                      Array.from(new Set([...prev, "brand" as ConfigKey])),
+                    );
                   }}
                 >
                   {b.label}
@@ -512,22 +627,35 @@ export function LaptopBuilder({
                   type="button"
                   onClick={() => {
                     setConfig({ ...config, condition: cond });
-                    setLocked((prev) => Array.from(new Set([...prev, "condition" as ConfigKey])));
+                    setLocked((prev) =>
+                      Array.from(new Set([...prev, "condition" as ConfigKey])),
+                    );
                   }}
                   className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
-                    config.condition === cond ? "border-black bg-black text-white" : "border-grey-200 hover:border-black"
+                    config.condition === cond
+                      ? "border-black bg-black text-white"
+                      : "border-grey-200 hover:border-black"
                   }`}
                 >
-                  <span className="block text-[15px] font-semibold">{cond === "new" ? "Brand new" : "Refurbished"}</span>
-                  <span className={`block text-[12px] ${config.condition === cond ? "text-[#fff]/70" : "text-grey-500"}`}>
-                    {cond === "new" ? tsh(newPrice) : `Grade A · ${tsh(refurbPrice)}`}
+                  <span className="block text-[15px] font-semibold">
+                    {cond === "new" ? "Brand new" : "Refurbished"}
+                  </span>
+                  <span
+                    className={`block text-[12px] ${config.condition === cond ? "text-[#fff]/70" : "text-grey-500"}`}
+                  >
+                    {cond === "new"
+                      ? tsh(newPrice)
+                      : `Grade A · ${tsh(refurbPrice)}`}
                   </span>
                 </button>
               ))}
             </div>
           </Group>
 
-          <Group title="Colour" aside={COLORS.find((c) => c.id === config.color)?.label}>
+          <Group
+            title="Colour"
+            aside={COLORS.find((c) => c.id === config.color)?.label}
+          >
             <div className="flex gap-3">
               {COLORS.map((c) => (
                 <button
@@ -536,9 +664,13 @@ export function LaptopBuilder({
                   aria-label={c.label}
                   onClick={() => setConfig({ ...config, color: c.id })}
                   className={`h-11 w-11 rounded-full border-2 transition-transform ${
-                    config.color === c.id ? "scale-110 border-black" : "border-grey-200"
+                    config.color === c.id
+                      ? "scale-110 border-black"
+                      : "border-grey-200"
                   }`}
-                  style={{ background: `linear-gradient(135deg, ${c.deck}, ${c.body})` }}
+                  style={{
+                    background: `linear-gradient(135deg, ${c.deck}, ${c.body})`,
+                  }}
                 />
               ))}
             </div>
@@ -549,7 +681,10 @@ export function LaptopBuilder({
               type="button"
               className="underline"
               onClick={() => {
-                setConfig({ ...defaultConfig(config.purpose), color: config.color });
+                setConfig({
+                  ...defaultConfig(config.purpose),
+                  color: config.color,
+                });
                 setLocked([]);
                 setBudget(null);
                 showNotes([]);
@@ -572,7 +707,11 @@ export function LaptopBuilder({
             <AnimatedNumber value={info.price} format={tsh} />
           </p>
         </div>
-        <button type="button" onClick={copyLink} className="h-11 rounded-pill border border-grey-200 px-4 text-[13px]">
+        <button
+          type="button"
+          onClick={copyLink}
+          className="h-11 rounded-pill border border-grey-200 px-4 text-[13px]"
+        >
           {copied ? "Copied" : "Share"}
         </button>
         <a
@@ -588,7 +727,15 @@ export function LaptopBuilder({
   );
 }
 
-function Group({ title, aside, children }: { title: string; aside?: string; children: React.ReactNode }) {
+function Group({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  aside?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="border-t border-grey-200 py-6 first-of-type:border-t-0 first-of-type:pt-0">
       <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -600,13 +747,23 @@ function Group({ title, aside, children }: { title: string; aside?: string; chil
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={`min-h-[42px] rounded-pill border px-4 text-[14px] transition-colors ${
-        active ? "border-black bg-black text-white" : "border-grey-200 hover:border-black"
+        active
+          ? "border-black bg-black text-white"
+          : "border-grey-200 hover:border-black"
       }`}
     >
       {children}
@@ -631,7 +788,13 @@ function Score({ label, value }: { label: string; value: number }) {
   );
 }
 
-function AnimatedNumber({ value, format }: { value: number; format: (n: number) => string }) {
+function AnimatedNumber({
+  value,
+  format,
+}: {
+  value: number;
+  format: (n: number) => string;
+}) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
@@ -647,11 +810,16 @@ function AnimatedNumber({ value, format }: { value: number; format: (n: number) 
 }
 
 const GLOW: Record<Purpose, string> = {
-  gaming: "radial-gradient(60% 50% at 50% 40%, rgba(255,45,149,0.14), transparent 70%)",
-  creator: "radial-gradient(60% 50% at 50% 40%, rgba(255,140,90,0.16), transparent 70%)",
-  coding: "radial-gradient(60% 50% at 50% 40%, rgba(121,192,255,0.2), transparent 70%)",
-  business: "radial-gradient(60% 50% at 50% 40%, rgba(46,160,90,0.14), transparent 70%)",
-  student: "radial-gradient(60% 50% at 50% 40%, rgba(59,91,219,0.14), transparent 70%)",
+  gaming:
+    "radial-gradient(60% 50% at 50% 40%, rgba(255,45,149,0.14), transparent 70%)",
+  creator:
+    "radial-gradient(60% 50% at 50% 40%, rgba(255,140,90,0.16), transparent 70%)",
+  coding:
+    "radial-gradient(60% 50% at 50% 40%, rgba(121,192,255,0.2), transparent 70%)",
+  business:
+    "radial-gradient(60% 50% at 50% 40%, rgba(46,160,90,0.14), transparent 70%)",
+  student:
+    "radial-gradient(60% 50% at 50% 40%, rgba(59,91,219,0.14), transparent 70%)",
 };
 
 function PurposeGlow({ purpose }: { purpose: Purpose }) {
@@ -673,9 +841,14 @@ function PurposeGlow({ purpose }: { purpose: Purpose }) {
 
 function WhatsAppIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z" />
     </svg>
   );
 }
-
