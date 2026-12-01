@@ -242,7 +242,7 @@ export function LaptopBuilder({
       <div className="mx-auto grid max-w-content gap-10 px-6 pt-10 md:px-[var(--content-padding)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         {/* Machine */}
         <div className="lg:sticky lg:top-[calc(var(--nav-height)+16px)] lg:self-start">
-          <div className="relative overflow-hidden rounded-[24px] bg-[#0c0c0e] px-5 pb-6 pt-8 text-white md:px-8">
+          <div className="relative overflow-hidden rounded-[24px] bg-[#f4f5f7] px-5 pb-6 pt-8 text-black md:px-8">
             <PurposeGlow purpose={config.purpose} />
             <div className="relative">
               {shownReal ? <RealLaptopStage match={shownReal} /> : <LaptopVisual config={config} />}
@@ -258,41 +258,41 @@ export function LaptopBuilder({
                   <h2 className="text-[26px] font-black leading-tight md:text-[32px]">{info.name}</h2>
                 </motion.div>
               </AnimatePresence>
-              <p className="mt-1 text-[14px] text-[#fff]/70">{info.summary}</p>
+              <p className="mt-1 text-[14px] text-grey-500">{info.summary}</p>
 
               <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[12px] uppercase tracking-[0.12em] text-[#fff]/50">Estimated price</p>
+                  <p className="text-[12px] uppercase tracking-[0.12em] text-grey-500">Estimated price</p>
                   <p className="text-[34px] font-black leading-none md:text-[40px]">
                     <AnimatedNumber value={info.price} format={tsh} />
                   </p>
-                  <p className="mt-1.5 text-[13px] text-[#fff]/60">
+                  <p className="mt-1.5 text-[13px] text-grey-500">
                     {config.condition === "new" ? `Refurbished: ${tsh(refurbPrice)}` : `Brand new: ${tsh(newPrice)}`} · Free delivery
                   </p>
                 </div>
-                <div className="flex gap-4 text-right text-[13px] text-[#fff]/70">
+                <div className="flex gap-4 text-right text-[13px] text-grey-500">
                   <div>
-                    <p className="text-[20px] font-bold text-white">≈{info.batteryHours}h</p>
+                    <p className="text-[20px] font-bold text-black">≈{info.batteryHours}h</p>
                     battery
                   </div>
                   <div>
-                    <p className="text-[20px] font-bold text-white">{info.weightKg.toFixed(1)}kg</p>
+                    <p className="text-[20px] font-bold text-black">{info.weightKg.toFixed(1)}kg</p>
                     weight
                   </div>
                 </div>
               </div>
 
               {budget != null && (
-                <div className="mt-4 rounded-xl bg-[#fff]/5 px-4 py-3 text-[13px]">
+                <div className="mt-4 rounded-xl bg-white px-4 py-3 text-[13px]">
                   {overBy > 0 ? (
                     <span>
-                      <span className="text-[#ff8a8a]">{tsh(overBy)} over your {tsh(budget)} budget.</span>{" "}
+                      <span className="text-[#c0392b]">{tsh(overBy)} over your {tsh(budget)} budget.</span>{" "}
                       <button type="button" className="underline" onClick={() => showNotes(refit(budget).notes)}>
                         Rebalance to budget
                       </button>
                     </span>
                   ) : (
-                    <span className="text-[#7ee2a8]">
+                    <span className="text-[#1d7a46]">
                       {tsh(budget - info.price)} under your {tsh(budget)} budget.
                     </span>
                   )}
@@ -309,13 +309,13 @@ export function LaptopBuilder({
               {info.goodFor.length > 0 && (
                 <div className="mt-5 flex flex-wrap gap-2">
                   {info.goodFor.map((g) => (
-                    <span key={g} className="rounded-pill border border-[#fff]/15 bg-[#fff]/10 px-3 py-1 text-[12px] text-[#fff]/90">
+                    <span key={g} className="rounded-pill border border-grey-200 bg-white px-3 py-1 text-[12px] text-black">
                       {g}
                     </span>
                   ))}
                 </div>
               )}
-              <p className="mt-4 text-[13px] text-[#fff]/55">Similar to: {info.similarTo}</p>
+              <p className="mt-4 text-[13px] text-grey-500">Similar to: {info.similarTo}</p>
 
               <div className="mt-6 hidden gap-3 lg:flex">
                 <a
@@ -329,12 +329,12 @@ export function LaptopBuilder({
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="h-12 rounded-pill border border-[#fff]/30 px-5 text-[14px] text-white transition-colors hover:border-[#fff]"
+                  className="h-12 rounded-pill border border-grey-300 bg-white px-5 text-[14px] text-black transition-colors hover:border-black"
                 >
                   {copied ? "Link copied" : "Share build"}
                 </button>
               </div>
-              <p className="mt-3 text-[12px] text-[#fff]/45">
+              <p className="mt-3 text-[12px] text-grey-500">
                 Prices are estimates. We confirm the exact model, price and delivery time on WhatsApp.
               </p>
             </div>
@@ -588,8 +588,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 function Score({ label, value }: { label: string; value: number }) {
   return (
     <div className="grid grid-cols-[120px_1fr_32px] items-center gap-3 text-[13px] md:grid-cols-[140px_1fr_32px]">
-      <span className="text-[#fff]/70">{label}</span>
-      <div className="h-2 overflow-hidden rounded-full bg-[#fff]/10">
+      <span className="text-grey-500">{label}</span>
+      <div className="h-2 overflow-hidden rounded-full bg-[#e2e4e8]">
         <motion.div
           className="h-full rounded-full bg-gradient-to-r from-[#7b2dff] via-[#00d1ff] to-[#2dff8a]"
           initial={false}
@@ -618,11 +618,11 @@ function AnimatedNumber({ value, format }: { value: number; format: (n: number) 
 }
 
 const GLOW: Record<Purpose, string> = {
-  gaming: "radial-gradient(60% 50% at 50% 40%, rgba(255,45,149,0.35), transparent 70%)",
-  creator: "radial-gradient(60% 50% at 50% 40%, rgba(255,140,90,0.3), transparent 70%)",
-  coding: "radial-gradient(60% 50% at 50% 40%, rgba(121,192,255,0.28), transparent 70%)",
-  business: "radial-gradient(60% 50% at 50% 40%, rgba(46,160,90,0.28), transparent 70%)",
-  student: "radial-gradient(60% 50% at 50% 40%, rgba(59,91,219,0.3), transparent 70%)",
+  gaming: "radial-gradient(60% 50% at 50% 40%, rgba(255,45,149,0.14), transparent 70%)",
+  creator: "radial-gradient(60% 50% at 50% 40%, rgba(255,140,90,0.16), transparent 70%)",
+  coding: "radial-gradient(60% 50% at 50% 40%, rgba(121,192,255,0.2), transparent 70%)",
+  business: "radial-gradient(60% 50% at 50% 40%, rgba(46,160,90,0.14), transparent 70%)",
+  student: "radial-gradient(60% 50% at 50% 40%, rgba(59,91,219,0.14), transparent 70%)",
 };
 
 function PurposeGlow({ purpose }: { purpose: Purpose }) {
