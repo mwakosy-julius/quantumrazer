@@ -26,9 +26,11 @@ import {
   priceOf,
   whatsappOrderText,
 } from "@/lib/builder/engine";
+import { matchRealLaptops } from "@/lib/builder/models";
 import { whatsappLink } from "@/lib/constants";
 
 import { LaptopVisual } from "./LaptopVisual";
+import { RealLaptops } from "./RealLaptops";
 
 const EXAMPLES = [
   "Gaming laptop under 3M with RTX 4060",
@@ -77,6 +79,7 @@ export function LaptopBuilder({
   const [origin, setOrigin] = useState("https://www.quantumrazer.com");
 
   const info = useMemo(() => describe(config, prices), [config, prices]);
+  const realMatches = useMemo(() => matchRealLaptops(config, prices, budget), [config, prices, budget]);
   const refurbPrice = priceOf({ ...config, condition: "refurb" }, prices);
   const newPrice = priceOf({ ...config, condition: "new" }, prices);
   const query = configToQuery(config, budget ?? undefined);
@@ -336,6 +339,15 @@ export function LaptopBuilder({
 
         {/* Controls */}
         <div className="text-black">
+          <RealLaptops
+            matches={realMatches}
+            shareUrl={shareUrl}
+            onUse={(next, name) => {
+              setConfig({ ...next, purpose: config.purpose, color: config.color });
+              setLocked(["cpu", "gpu", "ram", "ssd", "size", "display"]);
+              showNotes([`Parts set to match the ${name}.`]);
+            }}
+          />
           <div aria-live="polite">
             <AnimatePresence mode="wait">
               {notes.length > 0 && (

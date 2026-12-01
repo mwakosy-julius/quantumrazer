@@ -6,7 +6,7 @@
 
 export type Purpose = "student" | "business" | "coding" | "creator" | "gaming";
 export type PartGroup = "size" | "cpu" | "gpu" | "ram" | "ssd" | "display";
-export type BrandId = "any" | "lenovo" | "hp" | "dell" | "asus" | "acer" | "msi";
+export type BrandId = "any" | "lenovo" | "hp" | "dell" | "asus" | "acer" | "msi" | "apple";
 export type Condition = "new" | "refurb";
 export type ColorId = "black" | "silver" | "blue";
 
@@ -83,7 +83,7 @@ export const GPUS: GpuOption[] = [
   { id: "rtx3050", label: "RTX 3050 6GB", short: "RTX 3050", hint: "Entry gaming", power: 1, vramGb: 6, minInches: 14, minCpuTier: 2, minRamGb: 8, price: 450_000 },
   { id: "rtx4050", label: "RTX 4050 6GB", short: "RTX 4050", hint: "1080p gaming", power: 2, vramGb: 6, minInches: 14, minCpuTier: 2, minRamGb: 16, price: 700_000 },
   { id: "rtx4060", label: "RTX 4060 8GB", short: "RTX 4060", hint: "Sweet spot", power: 3, vramGb: 8, minInches: 14, minCpuTier: 2, minRamGb: 16, price: 950_000 },
-  { id: "rtx5060", label: "RTX 5060 8GB", short: "RTX 5060", hint: "Newest mid", power: 3.8, vramGb: 8, minInches: 15.6, minCpuTier: 2, minRamGb: 16, price: 1_250_000 },
+  { id: "rtx5060", label: "RTX 5060 8GB", short: "RTX 5060", hint: "Newest mid", power: 3.8, vramGb: 8, minInches: 14, minCpuTier: 2, minRamGb: 16, price: 1_250_000 },
   { id: "rtx5070ti", label: "RTX 5070 Ti 12GB", short: "RTX 5070 Ti", hint: "1440p ultra", power: 5, vramGb: 12, minInches: 16, minCpuTier: 3, minRamGb: 16, price: 2_300_000 },
   { id: "rtx5080", label: "RTX 5080 16GB", short: "RTX 5080", hint: "Flagship", power: 5.8, vramGb: 16, minInches: 16, minCpuTier: 3, minRamGb: 32, price: 3_600_000 },
 ];
@@ -117,6 +117,7 @@ export const BRANDS: { id: BrandId; label: string; percent: number }[] = [
   { id: "asus", label: "ASUS", percent: 103 },
   { id: "acer", label: "Acer", percent: 97 },
   { id: "msi", label: "MSI", percent: 104 },
+  { id: "apple", label: "Apple", percent: 125 },
 ];
 
 export const COLORS: { id: ColorId; label: string; body: string; deck: string }[] = [
@@ -156,9 +157,9 @@ export const PRIORITY: Record<Purpose, PartGroup[]> = {
 export const MODEL_HINTS: Record<"budgetGaming" | "highGaming" | "creator" | "everyday" | "business", Partial<Record<BrandId, string>>> = {
   budgetGaming: { lenovo: "Lenovo LOQ", hp: "HP Victus", dell: "Dell G15", asus: "ASUS TUF Gaming", acer: "Acer Nitro", msi: "MSI Cyborg / Katana" },
   highGaming: { lenovo: "Lenovo Legion Pro", hp: "HP OMEN", dell: "Alienware", asus: "ASUS ROG Strix", acer: "Acer Predator Helios", msi: "MSI Vector / Raider" },
-  creator: { lenovo: "Lenovo Yoga Pro", hp: "HP OMEN Transcend", dell: "Dell XPS", asus: "ASUS ProArt / Zenbook", acer: "Acer Swift X", msi: "MSI Creator" },
-  everyday: { lenovo: "Lenovo IdeaPad", hp: "HP Pavilion / HP 15", dell: "Dell Inspiron", asus: "ASUS Vivobook", acer: "Acer Aspire", msi: "MSI Modern" },
-  business: { lenovo: "Lenovo ThinkPad", hp: "HP EliteBook / ProBook", dell: "Dell Latitude", asus: "ASUS ExpertBook", acer: "Acer TravelMate", msi: "MSI Prestige" },
+  creator: { lenovo: "Lenovo Yoga Pro", hp: "HP OMEN Transcend", dell: "Dell XPS", asus: "ASUS ProArt / Zenbook", acer: "Acer Swift X", msi: "MSI Creator", apple: "MacBook Air / MacBook Pro" },
+  everyday: { lenovo: "Lenovo IdeaPad", hp: "HP Pavilion / HP 15", dell: "Dell Inspiron", asus: "ASUS Vivobook", acer: "Acer Aspire", msi: "MSI Modern", apple: "MacBook Air" },
+  business: { lenovo: "Lenovo ThinkPad", hp: "HP EliteBook / ProBook", dell: "Dell Latitude", asus: "ASUS ExpertBook", acer: "Acer TravelMate", msi: "MSI Prestige", apple: "MacBook Air" },
 };
 
 // ---------------------------------------------------------------------------

@@ -153,6 +153,15 @@ export function normalize(
         changes.push(`Graphics set to ${next.short} to match ${ram.label} of memory.`);
       }
       changed = true;
+    } else if (c.brand === "apple" && gpu.power > 0) {
+      if (prefer.has("gpu") && !prefer.has("brand")) {
+        c.brand = "any";
+        changes.push(`Brand set to Best value: MacBooks don't come with ${gpu.short} graphics.`);
+      } else {
+        c.gpu = "igpu";
+        changes.push("Graphics set to integrated: MacBooks use Apple's own graphics.");
+      }
+      changed = true;
     } else if (display.inches.length && !display.inches.includes(size.inches)) {
       const sizeWins = prefer.has("size") && !prefer.has("display");
       if (sizeWins) {
@@ -297,6 +306,7 @@ const PURPOSE_WORDS: Record<Purpose, RegExp> = {
 };
 
 const BRAND_WORDS: { brand: BrandId; re: RegExp; purpose?: Purpose }[] = [
+  { brand: "apple", re: /\b(macbook|mac|apple)\b/ },
   { brand: "lenovo", re: /\b(legion|loq)\b/, purpose: "gaming" },
   { brand: "lenovo", re: /\b(thinkpad|thinkbook)\b/, purpose: "business" },
   { brand: "lenovo", re: /\b(lenovo|ideapad|yoga)\b/ },
@@ -460,7 +470,6 @@ export function parseRequest(text: string): ParsedRequest {
 
   const budget = parseBudget(t, notes);
   const wantsMac = /\b(macbook|mac|apple)\b/.test(t);
-  if (wantsMac) notes.push("MacBooks come in fixed models, so we quote those on WhatsApp. Here is a Windows laptop with similar power.");
 
   const accessory = /\b(mouse|stand|bag|backpack|keyboard|headphones?|headset|charger|cable|sleeve|case|pen|hub|webcam|speaker)\b/.test(t);
   const laptopWord = /\b(laptop|laptops|computer|kompyuta|pc|notebook|machine|build|specs?)\b/.test(t);

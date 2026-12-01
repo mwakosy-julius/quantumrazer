@@ -11,8 +11,10 @@ import {
   type QuickSearchItem,
 } from "@/actions/search.actions";
 import { LaptopVisual } from "@/components/builder/LaptopVisual";
+import { LaptopPhoto } from "@/components/builder/RealLaptops";
 import { DEFAULT_PRICES, type BuilderPrices } from "@/lib/builder/catalog";
 import { buildFromRequest, describe, parseRequest } from "@/lib/builder/engine";
+import { matchRealLaptops } from "@/lib/builder/models";
 import { whatsappLink } from "@/lib/constants";
 import { imgProductCardPrimary } from "@/lib/images";
 
@@ -48,7 +50,8 @@ export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrice
     const parsed = parseRequest(term);
     if (!parsed.laptopIntent) return null;
     const result = buildFromRequest(parsed, builderPrices);
-    return { config: result.config, info: describe(result.config, builderPrices) };
+    const real = matchRealLaptops(result.config, builderPrices, result.budget, 1)[0] ?? null;
+    return { config: result.config, info: describe(result.config, builderPrices), real };
   }, [term, builderPrices]);
   const buildHref = `/build?q=${encodeURIComponent(term)}`;
 
@@ -291,6 +294,22 @@ export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrice
                       TSh {built.info.price.toLocaleString("en-TZ")}
                     </p>
                     <p className="mt-1 text-[13px] text-[#fff]/55">Estimated · free delivery</p>
+                    {built.real && (
+                      <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-2 pr-4 text-black">
+                        <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f4f5f7]">
+                          <LaptopPhoto laptop={built.real.laptop} sizes="80px" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[11px] uppercase tracking-[0.08em] text-grey-500">
+                            Real laptop like this
+                          </span>
+                          <span className="block truncate text-[14px] font-semibold">{built.real.laptop.name}</span>
+                          <span className="block text-[12px] text-grey-500">
+                            TSh {built.real.price.toLocaleString("en-TZ")}
+                          </span>
+                        </span>
+                      </div>
+                    )}
                     <span className="mt-5 inline-flex h-12 items-center gap-2 rounded-pill bg-white px-5 text-[15px] font-semibold text-black transition-transform group-hover:translate-x-1">
                       Customise it <span aria-hidden>→</span>
                     </span>
