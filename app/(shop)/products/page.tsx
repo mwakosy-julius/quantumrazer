@@ -44,7 +44,6 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   const page = filters.page;
   const heading = plpHeading(filters);
-  const isBags = filters.category === "laptop-bags";
 
   return (
     <div className="bg-white">
@@ -56,15 +55,12 @@ export default async function ProductsPage({ searchParams }: Props) {
       </div>
 
       <div className="mx-auto flex max-w-content flex-col gap-8 px-6 pb-12 md:px-[var(--content-padding)] lg:flex-row">
-        {/* Bags page: straight to the bags, no category or filter panels first. */}
-        {!isBags && (
-          <div className="hidden lg:block">
-            <PLPSidebar filters={filters} />
-          </div>
-        )}
+        <div className="hidden lg:block">
+          <PLPSidebar filters={filters} />
+        </div>
         <div className="min-w-0 flex-1">
-          <div className={`mb-4 flex flex-wrap items-center gap-4 ${isBags ? "justify-end" : "justify-between"}`}>
-            {!isBags && <PLPActiveChips filters={filters} />}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+            <PLPActiveChips filters={filters} />
             <Suspense fallback={<div className="h-10 w-[160px] rounded-sm bg-grey-100" aria-hidden />}>
               <ProductSortSelect currentSort={filters.sort} />
             </Suspense>
