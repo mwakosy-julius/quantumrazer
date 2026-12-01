@@ -530,12 +530,13 @@ export type MachineInfo = {
   similarTo: string;
 };
 
-const SERIES: Record<Purpose, string> = {
-  student: "Scholar",
-  business: "Executive",
-  coding: "Dev",
-  creator: "Studio",
-  gaming: "Strike",
+/** Plain heading for a build, e.g. "Gaming laptop". */
+const HEADING: Record<Purpose, string> = {
+  student: "Student laptop",
+  business: "Office laptop",
+  coding: "Coding laptop",
+  creator: "Creator laptop",
+  gaming: "Gaming laptop",
 };
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
@@ -587,8 +588,7 @@ export function describe(c: BuildConfig, prices: BuilderPrices): MachineInfo {
       ? hints[c.brand]!
       : (["lenovo", "hp", "asus"] as BrandId[]).map((b) => hints[b]).filter(Boolean).join(", ");
 
-  const series = SERIES[c.purpose];
-  const name = `QR ${series} ${Math.floor(size.inches)}${gpu.power >= 5 ? " Ultra" : gpu.power >= 3 ? " Pro" : ""}`;
+  const name = HEADING[c.purpose];
   const summary = [
     cpu.short,
     gpu.power > 0 ? gpu.short : null,
@@ -633,7 +633,7 @@ export function whatsappOrderText(c: BuildConfig, info: MachineInfo, link: strin
   return [
     "Hello Quantum Razer, I built this laptop on your website:",
     "",
-    `*${info.name}* (${purposeLabel(c.purpose)})`,
+    `*${info.name}*`,
     `• Processor: ${cpuOf(c).label}`,
     `• Graphics: ${gpuOf(c).label}`,
     `• Memory: ${ramOf(c).label}`,
