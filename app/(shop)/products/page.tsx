@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { LaptopBagsFilterUI } from "@/components/plp/LaptopBagsFilterUI";
 import { PLPActiveChips } from "@/components/plp/PLPActiveChips";
 import { PLPSidebar } from "@/components/plp/PLPSidebar";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -57,13 +56,15 @@ export default async function ProductsPage({ searchParams }: Props) {
       </div>
 
       <div className="mx-auto flex max-w-content flex-col gap-8 px-6 pb-12 md:px-[var(--content-padding)] lg:flex-row">
-        <div className="hidden lg:block">
-          <PLPSidebar filters={filters} />
-        </div>
+        {/* Bags page: straight to the bags, no category or filter panels first. */}
+        {!isBags && (
+          <div className="hidden lg:block">
+            <PLPSidebar filters={filters} />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
-          {isBags && <LaptopBagsFilterUI />}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-            <PLPActiveChips filters={filters} />
+          <div className={`mb-4 flex flex-wrap items-center gap-4 ${isBags ? "justify-end" : "justify-between"}`}>
+            {!isBags && <PLPActiveChips filters={filters} />}
             <Suspense fallback={<div className="h-10 w-[160px] rounded-sm bg-grey-100" aria-hidden />}>
               <ProductSortSelect currentSort={filters.sort} />
             </Suspense>

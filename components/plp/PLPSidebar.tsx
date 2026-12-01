@@ -51,6 +51,8 @@ function Chip({
 
 export function PLPSidebar({ filters }: { filters: ProductFilters }) {
   const q = filters.q ?? "";
+  // Storage, RAM and GPU only mean something for laptops.
+  const showLaptopSpecs = !filters.category || filters.category === "laptops";
 
   return (
     <aside className="w-full shrink-0 lg:w-[260px] lg:pr-6">
@@ -101,29 +103,6 @@ export function PLPSidebar({ filters }: { filters: ProductFilters }) {
           </Accordion.Content>
         </Accordion.Item>
 
-        <Accordion.Item value="gender" className="border-b border-grey-200">
-          <Accordion.Header>
-            <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left text-[15px] font-medium text-black">
-              Gender
-              <span className="text-grey-500">+</span>
-            </Accordion.Trigger>
-          </Accordion.Header>
-          <Accordion.Content className="pb-4">
-            <ul className="space-y-3">
-              {(["MENS", "WOMENS", "KIDS", "UNISEX"] as const).map((g) => {
-                const active = filters.gender === g;
-                return (
-                  <li key={g} className="flex items-center gap-2">
-                    <Link href={buildHref(filters, { gender: active ? undefined : g })} className="text-[14px] capitalize text-black">
-                      {g.toLowerCase()}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </Accordion.Content>
-        </Accordion.Item>
-
         <Accordion.Item value="price" className="border-b border-grey-200">
           <Accordion.Header>
             <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left text-[15px] font-medium text-black">
@@ -136,6 +115,8 @@ export function PLPSidebar({ filters }: { filters: ProductFilters }) {
           </Accordion.Content>
         </Accordion.Item>
 
+        {showLaptopSpecs && (
+          <>
         <Accordion.Item value="storage" className="border-b border-grey-200">
           <Accordion.Header>
             <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left text-[15px] font-medium text-black">
@@ -195,6 +176,8 @@ export function PLPSidebar({ filters }: { filters: ProductFilters }) {
             </div>
           </Accordion.Content>
         </Accordion.Item>
+          </>
+        )}
       </Accordion.Root>
 
       <Link href="/products" className="mt-6 inline-block text-[13px] font-medium text-black underline hover:text-grey-500">

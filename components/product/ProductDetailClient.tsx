@@ -36,13 +36,28 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
     selectedVariant?.compare_at_price &&
     parseFloat(selectedVariant.compare_at_price) > parseFloat(selectedVariant.price);
 
+  // Laptop wording (processor, storage) only on laptops; bags and accessories get plain labels.
+  const isLaptop = product.category_slug === "laptops";
+  const sizeLabel = isLaptop ? "Storage" : product.category_slug === "laptop-bags" ? "Laptop size" : "Size";
+  const categoryName: Record<string, string> = {
+    "laptop-bags": "Laptop bag",
+    accessories: "Laptop accessory",
+    gadgets: "Gadget",
+  };
+  const subtitle = isLaptop
+    ? (product.sport ?? "Laptop")
+    : (categoryName[product.category_slug ?? ""] ?? product.sport ?? "");
   const specRows: [string, string][] = [
-    ["Processor / series", product.sport ?? "—"],
-    ["Build / config", sizesForColor[0]?.size ?? product.variants[0]?.size ?? "—"],
-    ["Colorway", color || "—"],
+    ...(isLaptop
+      ? ([
+          ["Processor / series", product.sport ?? "—"],
+          ["Build / config", sizesForColor[0]?.size ?? product.variants[0]?.size ?? "—"],
+        ] as [string, string][])
+      : ([[sizeLabel, size ?? sizesForColor.map((v) => v.size).join(", ") ?? "—"]] as [string, string][])),
+    ["Colour", color || "—"],
     ["SKU", selectedVariant?.sku ?? product.variants[0]?.sku ?? "—"],
     ["In stock", selectedVariant ? `${selectedVariant.inventory_count} units` : "Select options"],
-    ["Weight", "Varies by configuration"],
+    ...(isLaptop ? ([["Weight", "Varies by configuration"]] as [string, string][]) : []),
   ];
 
   return (
@@ -122,7 +137,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
         <div className="lg:sticky lg:top-24 lg:self-start lg:pl-0 xl:pl-12">
           <p className="text-[15px] font-medium text-black">{product.brand}</p>
           <h1 className="mt-1 text-[28px] font-bold leading-tight text-black">{product.name}</h1>
-          <p className="mt-1 text-[15px] text-grey-500">{product.sport ?? "Gaming Laptop"}</p>
+          <p className="mt-1 text-[15px] text-grey-500">{subtitle}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-[14px] text-black">★ {product.avg_rating?.toFixed(1) ?? "—"}</span>
@@ -190,10 +205,10 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
             ))}
           </div>
 
-          <p className="mt-8 text-[15px] font-medium text-black">Select Storage</p>
+          <p className="mt-8 text-[15px] font-medium text-black">Select {sizeLabel}</p>
           {sizeError && (
             <p className="mt-2 flex items-center gap-2 text-[13px] text-black">
-              <span aria-hidden>⚠</span> Please select storage
+              <span aria-hidden>⚠</span> Please select {sizeLabel.toLowerCase()}
             </p>
           )}
           <div className="mt-3 grid grid-cols-3 gap-2">
