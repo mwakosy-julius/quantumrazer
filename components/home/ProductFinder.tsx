@@ -163,7 +163,8 @@ export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrice
             onSubmit={(e) => {
               e.preventDefault();
               if (!term) return;
-              router.push(built && items.length === 0 ? buildHref : seeAllHref);
+              // Laptop requests go straight to the laptop builder.
+              router.push(built ? buildHref : seeAllHref);
             }}
           >
             <svg
@@ -238,7 +239,10 @@ export function ProductFinder({ builderPrices = DEFAULT_PRICES }: { builderPrice
                     transition: { duration: 0.5, ease },
                   },
                 }}
-                onClick={() => setQuery(t)}
+                onClick={() => {
+                  if (parseRequest(t).laptopIntent) router.push(`/build?q=${encodeURIComponent(t)}`);
+                  else setQuery(t);
+                }}
                 className={`min-h-[40px] rounded-pill border px-4 text-[14px] transition-colors ${
                   term.toLowerCase() === t.toLowerCase()
                     ? "border-black bg-black text-white"
