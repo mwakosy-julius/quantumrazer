@@ -49,6 +49,7 @@ export function Navbar({
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [badgeCount, setBadgeCount] = useState(initialCartCount);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const prevBadge = useRef(initialCartCount);
@@ -61,7 +62,10 @@ export function Navbar({
   }, [initialCartCount]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 0);
+      setPastHero(window.scrollY > window.innerHeight - 72);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
@@ -114,17 +118,22 @@ export function Navbar({
   const sp = new URLSearchParams(searchParams.toString());
   const firstName = user?.firstName?.trim();
 
+  // Homepage: the menu floats over the full-screen hero, see-through with
+  // white text, and turns solid white once the hero is scrolled past.
+  const home = pathname === "/";
+  const overlay = home && !pastHero && !searchOpen && !menuOpen;
+
   return (
     <header
-      className={`relative sticky top-0 z-[9999] w-full bg-white transition-shadow duration-200 ease-out ${
-        scrolled ? "shadow-[0_1px_0_var(--grey-200)]" : ""
-      }`}
+      className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-[9999] w-full transition-[background-color,box-shadow] duration-300 ease-out ${
+        overlay ? "qr-nav-overlay bg-transparent" : "bg-white"
+      } ${scrolled && !overlay ? "shadow-[0_1px_0_var(--grey-200)]" : ""}`}
     >
-      <div className="relative mx-auto grid h-nav max-w-content grid-cols-[1fr_auto_1fr] items-center pl-6 pr-6">
+      <div className="qr-nav-bar relative mx-auto grid h-nav max-w-content grid-cols-[1fr_auto_1fr] items-center pl-6 pr-6">
         <div className="flex items-center gap-4">
           <button
             type="button"
-            className="relative flex h-10 w-10 flex-col items-center justify-center md:hidden"
+            className="qr-burger relative flex h-10 w-10 flex-col items-center justify-center md:hidden"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -150,7 +159,7 @@ export function Navbar({
               }}
             />
           </button>
-          <QuantumRazerLogo size="nav" theme="light" />
+          <QuantumRazerLogo size="nav" theme={overlay ? "dark" : "light"} />
         </div>
 
         <nav className="hidden items-center justify-center md:flex">

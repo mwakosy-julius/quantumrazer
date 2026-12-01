@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const STORAGE_KEY = "qr_announce_dismissed";
@@ -7,6 +8,8 @@ const STORAGE_KEY = "qr_announce_dismissed";
 const ease = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 export function AnnouncementBar() {
+  // The homepage hero fills the screen from the very top, so the bar sits out there.
+  const pathname = usePathname();
   const messages = useMemo(
     () => [
       "Free delivery on every order — Tanzania",
@@ -115,7 +118,7 @@ export function AnnouncementBar() {
     setDismissed(true);
   };
 
-  if (dismissed) return null;
+  if (dismissed || pathname === "/") return null;
 
   const transitionStyle = `transform 400ms ${ease}`;
 

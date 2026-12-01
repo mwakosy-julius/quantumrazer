@@ -125,8 +125,8 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
     <section
       className="relative flex w-full flex-col overflow-hidden bg-black"
       style={{
-        height: "calc(100dvh - var(--layout-header-offset))",
-        maxHeight: "calc(100dvh - var(--layout-header-offset))",
+        height: "100svh",
+        minHeight: "560px",
       }}
       onMouseEnter={() => setHoverPause(true)}
       onMouseLeave={() => setHoverPause(false)}
@@ -193,9 +193,9 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute left-0 right-0 top-0 z-[1] h-[160px]"
+        className="pointer-events-none absolute left-0 right-0 top-0 z-[1] h-[200px]"
         style={{
-          background: "linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 100%)",
+          background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.2) 55%, transparent 100%)",
         }}
         aria-hidden
       />
@@ -208,7 +208,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
       />
 
       <div
-        className="relative z-10 mt-auto px-6 pb-[max(1rem,env(safe-area-inset-bottom,0px))] pt-4 md:pr-[clamp(24px,42vw,48%)]"
+        className="relative z-10 mt-auto px-6 pb-[max(4.75rem,calc(env(safe-area-inset-bottom,0px)+3.5rem))] pt-4 md:pr-[clamp(24px,36vw,42%)]"
         style={{ paddingLeft: "clamp(20px, 5vw, 72px)", paddingRight: "clamp(20px, 5vw, 72px)" }}
       >
         <motion.div
@@ -217,9 +217,9 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <span className="h-px w-6 bg-white/90" aria-hidden />
+          <span className="h-px w-6 bg-[#fff]/90" aria-hidden />
           <span
-            className="text-[10px] font-medium uppercase tracking-[0.14em] text-white/75 sm:text-[11px]"
+            className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#fff]/75 sm:text-[11px]"
             style={{ fontFamily: heroSans }}
           >
             {narrative.eyebrow}
@@ -241,7 +241,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           >
             <div className="overflow-hidden">
               <motion.h1
-                className="text-[clamp(1.5rem,3.8vw+0.6rem,2.75rem)] font-bold uppercase leading-[1.06] tracking-tight text-white sm:text-[clamp(1.625rem,3.2vw+0.5rem,3rem)]"
+                className="text-[clamp(2.4rem,9vw,3.4rem)] font-black uppercase leading-[0.98] tracking-tight text-white sm:text-[clamp(3rem,5.6vw+0.5rem,6rem)]"
                 style={{ fontFamily: heroSans }}
                 variants={{
                   hidden: { y: "110%" },
@@ -260,7 +260,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
             </div>
             <div className="overflow-hidden">
               <motion.h1
-                className="text-[clamp(1.5rem,3.8vw+0.6rem,2.75rem)] font-bold uppercase leading-[1.06] tracking-tight text-white sm:text-[clamp(1.625rem,3.2vw+0.5rem,3rem)]"
+                className="text-[clamp(2.4rem,9vw,3.4rem)] font-black uppercase leading-[0.98] tracking-tight text-white sm:text-[clamp(3rem,5.6vw+0.5rem,6rem)]"
                 style={{ fontFamily: heroSans }}
                 variants={{
                   hidden: { y: "110%" },
@@ -279,7 +279,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
             </div>
             <div className="overflow-hidden">
               <motion.h1
-                className="text-[clamp(1.5rem,3.8vw+0.6rem,2.75rem)] font-bold uppercase leading-[1.06] tracking-tight text-white sm:text-[clamp(1.625rem,3.2vw+0.5rem,3rem)]"
+                className="text-[clamp(2.4rem,9vw,3.4rem)] font-black uppercase leading-[0.98] tracking-tight text-white sm:text-[clamp(3rem,5.6vw+0.5rem,6rem)]"
                 style={{ fontFamily: heroSans }}
                 variants={{
                   hidden: { y: "110%" },
@@ -301,7 +301,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
 
         <motion.p
           key={`sub-${narrativeId}`}
-          className="mt-3 max-w-[28rem] text-[13px] font-normal leading-[1.55] text-white/72 sm:text-[14px] sm:leading-relaxed"
+          className="mt-3 max-w-[28rem] text-[13px] font-normal leading-[1.55] text-[#fff]/80 sm:text-[14px] sm:leading-relaxed"
           style={{ fontFamily: heroSans }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -313,7 +313,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
         {stats && (
           <motion.dl
             key={`stats-${narrativeId}`}
-            className="mt-5 grid max-w-[30rem] grid-cols-3 gap-x-4 border-t border-white/20 pt-4 sm:gap-x-10"
+            className="mt-5 grid max-w-[30rem] grid-cols-3 gap-x-4 border-t border-[#fff]/20 pt-4 sm:gap-x-10"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
@@ -321,7 +321,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           >
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse justify-end">
-                <dt className="mt-0.5 text-[10px] font-normal uppercase tracking-[0.08em] text-white/60 sm:text-[11px]">
+                <dt className="mt-0.5 text-[10px] font-normal uppercase tracking-[0.08em] text-[#fff]/60 sm:text-[11px]">
                   {stat.label}
                 </dt>
                 <dd className="text-[22px] font-bold tabular-nums leading-none text-white sm:text-[28px]">
@@ -341,7 +341,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           >
             <Link
               href={narrative.ctaPrimaryHref}
-              className="inline-block whitespace-nowrap rounded-full bg-white px-6 py-2.5 text-[13px] font-semibold tracking-wide text-[#111] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/90 sm:px-7 sm:py-3 sm:text-sm"
+              className="inline-block whitespace-nowrap rounded-full bg-white px-6 py-2.5 text-[13px] font-semibold tracking-wide text-[#111] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#fff]/90 sm:px-7 sm:py-3 sm:text-sm"
               style={{ fontFamily: heroSans }}
             >
               {narrative.ctaPrimary}
@@ -354,7 +354,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           >
             <Link
               href={narrative.ctaSecondaryHref}
-              className="inline-block whitespace-nowrap rounded-full border border-white/35 bg-white/[0.08] px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-200 ease-out hover:border-white/60 hover:bg-white/[0.15] sm:px-7 sm:py-3 sm:text-sm"
+              className="inline-block whitespace-nowrap rounded-full border border-[#fff]/35 bg-[#fff]/[0.08] px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-200 ease-out hover:border-[#fff]/60 hover:bg-[#fff]/[0.15] sm:px-7 sm:py-3 sm:text-sm"
               style={{ fontFamily: heroSans }}
             >
               {narrative.ctaSecondary}
@@ -364,7 +364,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
       </div>
 
       <div
-        className="absolute right-[clamp(16px,4vw,48px)] top-4 z-10 flex items-center gap-2 sm:bottom-[max(4.5rem,env(safe-area-inset-bottom,0px))] sm:top-auto"
+        className="absolute right-[clamp(16px,4vw,48px)] top-[76px] z-10 flex items-center gap-2 sm:bottom-[max(4.5rem,env(safe-area-inset-bottom,0px))] sm:top-auto"
         role="tablist"
         aria-label="Home themes"
       >
@@ -378,7 +378,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
                 role="tab"
                 aria-selected={active}
                 className={`cursor-pointer rounded-full transition-all duration-300 ease-out ${
-                  active ? "h-2 w-7 rounded bg-white" : "h-2 w-2 bg-white/30 hover:bg-white/60"
+                  active ? "h-2 w-7 rounded bg-white" : "h-2 w-2 bg-[#fff]/30 hover:bg-[#fff]/60"
                 }`}
                 onClick={() => onNarrativeChange(id)}
               />
@@ -386,7 +386,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           })}
         </div>
         <span
-          className="ml-1 text-[10px] font-normal uppercase tracking-[0.1em] text-white/45"
+          className="ml-1 text-[10px] font-normal uppercase tracking-[0.1em] text-[#fff]/45"
           style={{ fontFamily: heroSans }}
         >
           {String(activeIndex + 1).padStart(2, "0")}/{String(order.length).padStart(2, "0")}
@@ -404,14 +404,14 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
         className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex min-h-[44px] -translate-x-1/2 cursor-pointer flex-col items-center gap-1.5 px-4 sm:bottom-3"
       >
         <span
-          className="animate-scroll-line block h-10 w-px overflow-hidden bg-white/30"
+          className="animate-scroll-line block h-10 w-px overflow-hidden bg-[#fff]/30"
           style={{ animation: reducedMotion ? "none" : undefined }}
           aria-hidden
         >
-          <span className="block h-full w-full bg-white/80" />
+          <span className="block h-full w-full bg-[#fff]/80" />
         </span>
         <span
-          className="text-[9px] font-normal uppercase tracking-[0.14em] text-white/60 sm:text-[10px]"
+          className="text-[9px] font-normal uppercase tracking-[0.14em] text-[#fff]/60 sm:text-[10px]"
           style={{ fontFamily: heroSans }}
         >
           Scroll to search

@@ -42,7 +42,8 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   story: {
     id: "story",
     heroVideo: null,
-    heroPoster: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1920&q=85&fit=crop",
+    heroPoster: "https://images.unsplash.com/photo-1584697964358-3e14ca57658b?w=1920&q=85&fit=crop",
+    heroFocus: "60% center",
     headline: ["Quantum Razer.", "For", "students."],
     subheadline:
       "Gear for lectures, assignments and late-night study, explained without the jargon.",

@@ -176,3 +176,13 @@
     clip-path: none !important;
   }
 }
+
+/* Homepage menu over the hero picture */
+.qr-nav-overlay .qr-nav-bar a,
+.qr-nav-overlay .qr-nav-bar button {
+  color: #fff;
+  transition: color 0.3s ease;
+}
+.qr-nav-overlay .qr-burger span {
+  background-color: #fff;
+}
