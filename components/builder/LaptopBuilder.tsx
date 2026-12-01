@@ -176,13 +176,13 @@ export function LaptopBuilder({
   return (
     <div className="bg-white pb-28 lg:pb-16">
       {/* Prompt */}
-      <section className="bg-black px-6 pb-14 pt-12 text-white md:px-[var(--content-padding)] md:pt-16">
+      <section className="bg-white px-6 pb-4 pt-12 text-black md:px-[var(--content-padding)] md:pt-16">
         <div className="mx-auto max-w-3xl text-center">
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease }}
-            className="text-[13px] font-medium uppercase tracking-[0.18em] text-[#fff]/60"
+            className="text-[13px] font-medium uppercase tracking-[0.18em] text-grey-500"
           >
             Laptop builder
           </motion.p>
@@ -198,7 +198,7 @@ export function LaptopBuilder({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-[15px] text-[#fff]/70 md:text-[17px]"
+            className="mt-3 text-[15px] text-grey-500 md:text-[17px]"
           >
             Type any laptop, any specs, any budget. Then play with the parts until it&apos;s yours.
           </motion.p>
@@ -210,7 +210,7 @@ export function LaptopBuilder({
               e.preventDefault();
               runPrompt(prompt);
             }}
-            className="mt-7 flex items-center gap-2 rounded-pill bg-white py-2 pl-5 pr-2 text-black"
+            className="mt-7 flex items-center gap-2 rounded-pill border-2 border-black bg-white py-1.5 pl-5 pr-1.5 text-black shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
           >
             <input
               value={prompt}
@@ -218,7 +218,7 @@ export function LaptopBuilder({
               placeholder="e.g. gaming laptop under 3M, RTX 4060, 1TB"
               aria-label="Describe the laptop you want"
               enterKeyHint="go"
-              className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-grey-300"
+              className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-grey-500"
             />
             <button type="submit" className="h-12 shrink-0 rounded-pill bg-black px-5 text-[15px] font-medium text-white transition-opacity hover:opacity-80">
               Build it
@@ -230,7 +230,7 @@ export function LaptopBuilder({
                 key={ex}
                 type="button"
                 onClick={() => runPrompt(ex)}
-                className="min-h-[36px] rounded-pill border border-[#fff]/25 px-3.5 text-[13px] text-[#fff]/85 transition-colors hover:border-[#fff] hover:text-white"
+                className="min-h-[36px] rounded-pill border border-grey-200 px-3.5 text-[13px] text-black transition-colors hover:border-black"
               >
                 {ex}
               </button>
