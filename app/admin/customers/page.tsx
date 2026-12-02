@@ -58,7 +58,7 @@ export default async function AdminCustomersPage() {
                       </span>
                       <span>
                         {u.firstName} {u.lastName}
-                        {u.isAdmin ? (
+                        {u.role === "ADMIN" ? (
                           <span className="ml-2 rounded bg-[#111111] px-1.5 py-0.5 text-[10px] text-white">
                             Admin
                           </span>
@@ -77,7 +77,7 @@ export default async function AdminCustomersPage() {
                     >
                       View Orders
                     </Link>
-                    <ToggleAdminButton userId={u.id} isAdmin={u.isAdmin} />
+                    <ToggleAdminButton userId={u.id} isAdmin={u.role === "ADMIN"} />
                   </td>
                 </tr>
               );

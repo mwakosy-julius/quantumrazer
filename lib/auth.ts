@@ -92,7 +92,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const user = await prisma.user.findUnique({
           where: { email: parsed.data.email.toLowerCase() },
         });
-        if (!user?.passwordHash) return null;
+        if (!user?.passwordHash || user.suspended) return null;
 
         const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!valid) return null;
@@ -102,12 +102,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: user.email,
           firstName: user.firstName,
           lastName: user.lastName,
-          isAdmin: user.isAdmin,
+          isAdmin: user.role === "ADMIN",
         };
       },
     }),
   ],
   callbacks: {
+    async signIn({ user }) {
+      return !(user as { suspended?: boolean }).suspended;
+    },
     async redirect({ url, baseUrl }) {
       if (url.startsWith("/") && !url.startsWith("//")) {
         return `${baseUrl}${url}`;
@@ -122,7 +125,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.id = user.id;
         token.firstName = user.firstName;
-        token.isAdmin = user.isAdmin ?? false;
+        // Email sign-in passes isAdmin; Google sign-in passes the database user (with role).
+        token.isAdmin = user.isAdmin ?? (user as { role?: string }).role === "ADMIN";
       }
       return token;
     },

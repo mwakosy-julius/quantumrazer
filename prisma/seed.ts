@@ -802,7 +802,7 @@ async function main() {
       passwordHash: adminHash,
       firstName: "Admin",
       lastName: "QR",
-      isAdmin: true,
+      role: "ADMIN",
     },
   });
 

@@ -432,9 +432,10 @@ export const toggleUserAdminAction = actionClient(z.object({ userId: z.string() 
   const u = await prisma.user.findUnique({ where: { id: userId } });
   if (!u) throw new Error("User not found");
 
-  await prisma.user.update({ where: { id: userId }, data: { isAdmin: !u.isAdmin } });
+  const makeAdmin = u.role !== "ADMIN";
+  await prisma.user.update({ where: { id: userId }, data: { role: makeAdmin ? "ADMIN" : "CUSTOMER" } });
   revalidatePath("/admin/customers");
-  return { success: true as const, isAdmin: !u.isAdmin };
+  return { success: true as const, isAdmin: makeAdmin };
 });
 
 export const saveSiteSettingsAction = actionClient(
