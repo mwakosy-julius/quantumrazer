@@ -26,7 +26,20 @@ export async function GET(req: Request) {
   const migrations = await prisma
     .$queryRaw<{ migration_name: string }[]>`select migration_name from _prisma_migrations order by started_at`
     .catch(() => []);
+  const userCols = await prisma.$queryRaw<unknown[]>`
+    select column_name, data_type, udt_name, is_nullable, column_default from information_schema.columns
+    where table_schema = current_schema() and table_name = 'users' order by ordinal_position`;
+  const roles = await prisma.$queryRaw<unknown[]>`select role::text as role, suspended, count(*)::int as n from users group by 1, 2`.catch((e) => String(e));
+  const enums = await prisma.$queryRaw<unknown[]>`
+    select t.typname, e.enumlabel from pg_type t join pg_enum e on e.enumtypid = t.oid order by t.typname, e.enumsortorder`;
+  const drift = await prisma.$queryRaw<unknown[]>`
+    select table_name, column_name, is_nullable, column_default from information_schema.columns
+    where table_schema = current_schema() order by table_name, ordinal_position`;
   return Response.json({
+    userCols,
+    roles,
+    enums,
+    drift,
     googleAccounts: googleUsers,
     errors: row?.description ? JSON.parse(row.description) : [],
     columns,
