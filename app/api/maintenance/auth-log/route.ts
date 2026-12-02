@@ -18,6 +18,18 @@ function tokenOk(token: string | null): boolean {
 export async function GET(req: Request) {
   if (!tokenOk(req.headers.get("x-maintenance-token"))) return new Response("Not found", { status: 404 });
   const row = await prisma.collection.findUnique({ where: { handle: "__auth-log" } });
-  const googleUsers = await prisma.account.count({ where: { provider: "google" } });
-  return Response.json({ googleAccounts: googleUsers, errors: row?.description ? JSON.parse(row.description) : [] });
+  const googleUsers = await prisma.account.count({ where: { provider: "google" } }).catch(() => -1);
+  const columns = await prisma.$queryRaw<{ table_name: string; column_name: string; data_type: string }[]>`
+    select table_name, column_name, data_type from information_schema.columns
+    where table_schema = current_schema() and table_name in ('users', 'accounts', 'sessions', 'verification_tokens')
+    order by table_name, ordinal_position`;
+  const migrations = await prisma
+    .$queryRaw<{ migration_name: string }[]>`select migration_name from _prisma_migrations order by started_at`
+    .catch(() => []);
+  return Response.json({
+    googleAccounts: googleUsers,
+    errors: row?.description ? JSON.parse(row.description) : [],
+    columns,
+    migrations,
+  });
 }
