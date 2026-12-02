@@ -16,7 +16,44 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET ?? process.env.AUTH_
 /** Google sign-in shows only once its keys are set in Vercel. */
 export const googleEnabled = Boolean(googleClientId) && Boolean(googleClientSecret);
 
+const AUTH_LOG_HANDLE = "__auth-log";
+
+/**
+ * Keeps the last 20 sign-in errors (type and message only, no secrets or
+ * personal data) in a hidden collection, so failed sign-ins can be diagnosed
+ * without access to the hosting logs.
+ */
+async function recordAuthError(error: Error) {
+  try {
+    const cause = (error as Error & { cause?: unknown }).cause;
+    const causeText =
+      cause instanceof Error ? `${cause.name}: ${cause.message}` : cause ? JSON.stringify(cause).slice(0, 300) : null;
+    const entry = {
+      at: new Date().toISOString(),
+      type: (error as Error & { type?: string }).type ?? error.name,
+      message: error.message.slice(0, 300),
+      cause: causeText?.slice(0, 300) ?? null,
+    };
+    const row = await prisma.collection.findUnique({ where: { handle: AUTH_LOG_HANDLE } });
+    const list = row?.description ? (JSON.parse(row.description) as unknown[]) : [];
+    const next = JSON.stringify([entry, ...list].slice(0, 20));
+    await prisma.collection.upsert({
+      where: { handle: AUTH_LOG_HANDLE },
+      create: { handle: AUTH_LOG_HANDLE, name: "Sign-in errors (internal)", description: next, isActive: false, sortOrder: 9999 },
+      update: { description: next, isActive: false },
+    });
+  } catch {
+    /* never let logging break sign-in */
+  }
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  logger: {
+    error(error) {
+      console.error("[auth]", error);
+      void recordAuthError(error);
+    },
+  },
   adapter: PrismaAdapter(prisma),
   trustHost: true,
   session: { strategy: "jwt" },

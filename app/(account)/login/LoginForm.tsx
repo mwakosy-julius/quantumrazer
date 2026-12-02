@@ -13,7 +13,7 @@ import { QuantumRazerLogo } from "@/components/brand/QuantumRazerLogo";
 const AUTH_ERRORS: Record<string, string> = {
   OAuthAccountNotLinked: "This email is already registered. Sign in with your password.",
   AccessDenied: "Google sign-in was cancelled.",
-  Configuration: "Google sign-in isn't available right now. Please use your email and password.",
+  Configuration: "Sign-in didn't finish. Please try again, or use your email and password.",
 };
 
 /** App Router `router.push` only accepts in-app paths; block open redirects and bad URLs. */
