@@ -2,12 +2,19 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { useState } from "react";
 
 import { loginAction } from "@/actions/auth.actions";
 import { mergeGuestCartAction } from "@/actions/cart.actions";
+import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { QuantumRazerLogo } from "@/components/brand/QuantumRazerLogo";
+
+/** Messages for Auth.js errors sent back to /login?error=… */
+const AUTH_ERRORS: Record<string, string> = {
+  OAuthAccountNotLinked: "This email is already registered. Sign in with your password.",
+  AccessDenied: "Google sign-in was cancelled.",
+  Configuration: "Google sign-in isn't available right now. Please use your email and password.",
+};
 
 /** App Router `router.push` only accepts in-app paths; block open redirects and bad URLs. */
 function safePostLoginPath(raw: string | null): string {
@@ -19,14 +26,17 @@ function safePostLoginPath(raw: string | null): string {
   return path;
 }
 
-export function LoginForm() {
+export function LoginForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = safePostLoginPath(searchParams.get("callbackUrl"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const authError = searchParams.get("error");
+  const [error, setError] = useState<string | null>(
+    authError ? (AUTH_ERRORS[authError] ?? "Sign-in didn't work. Please try again.") : null,
+  );
 
   return (
     <div className="mx-auto max-w-[380px] px-6 py-20">
@@ -34,8 +44,14 @@ export function LoginForm() {
         <QuantumRazerLogo size="compact" theme="light" href="/" />
       </div>
       <h1 className="text-center text-[24px] font-bold text-black">Welcome Back.</h1>
+      {googleEnabled && (
+        <div className="mt-8">
+          <GoogleButton next={callbackUrl} />
+          <OrDivider />
+        </div>
+      )}
       <form
-        className="mt-8 space-y-5"
+        className={`${googleEnabled ? "" : "mt-8 "}space-y-5`}
         onSubmit={async (e) => {
           e.preventDefault();
           setError(null);
@@ -79,13 +95,6 @@ export function LoginForm() {
           Sign In
         </button>
       </form>
-      <button
-        type="button"
-        className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-pill border border-grey-300 bg-white text-[16px] font-medium text-black transition-colors hover:border-black"
-        onClick={() => void signIn("google", { callbackUrl })}
-      >
-        <span aria-hidden>G</span> Continue with Google
-      </button>
       <p className="mt-8 text-center text-[14px] text-grey-500">
         New here?{" "}
         <Link href="/register" className="text-black underline hover:text-grey-500">

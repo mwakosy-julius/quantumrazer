@@ -10,8 +10,11 @@ import { LoginSchema } from "@/lib/validations";
 
 clearInvalidAuthUrlEnv();
 
-const googleConfigured =
-  Boolean(process.env.GOOGLE_CLIENT_ID) && Boolean(process.env.GOOGLE_CLIENT_SECRET);
+const googleClientId = process.env.GOOGLE_CLIENT_ID ?? process.env.AUTH_GOOGLE_ID;
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET ?? process.env.AUTH_GOOGLE_SECRET;
+
+/** Google sign-in shows only once its keys are set in Vercel. */
+export const googleEnabled = Boolean(googleClientId) && Boolean(googleClientSecret);
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -22,11 +25,25 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     error: "/login",
   },
   providers: [
-    ...(googleConfigured
+    ...(googleEnabled
       ? [
           Google({
-            clientId: process.env.GOOGLE_CLIENT_ID!,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            clientId: googleClientId!,
+            clientSecret: googleClientSecret!,
+            // Google confirms the email address, so a customer who first signed up with
+            // email and password can also use Google with the same address.
+            allowDangerousEmailAccountLinking: true,
+            // Our users table has first/last name (no single "name" column).
+            profile(profile) {
+              return {
+                id: profile.sub,
+                email: profile.email,
+                firstName: profile.given_name ?? profile.name?.split(" ")[0] ?? null,
+                lastName: profile.family_name ?? null,
+                image: profile.picture ?? null,
+                emailVerified: profile.email_verified ? new Date() : null,
+              };
+            },
           }),
         ]
       : []),
