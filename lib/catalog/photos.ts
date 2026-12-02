@@ -2,31 +2,35 @@ import { Gender, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 
-/** Square crop of a free Unsplash photo (Unsplash License). */
+/** Square crop of a free Unsplash photo (Unsplash License), used for the sleeve. */
 const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=800&h=800&fit=crop&q=85`;
 
 /**
  * Photos per product, in order. The first is the main photo; the second is
  * the one shown when a shopper hovers over the product card.
  */
+/** The shop's own product photos, in /public/products. */
+const own = (file: string) => `/products/${file}.webp`;
+
 export const PHOTO_PLAN: Record<string, { url: string; alt: string }[]> = {
   "laptop-stand-aluminium": [
-    { url: u("1709536777126-238639005f7a"), alt: "Laptop raised on an aluminium laptop stand" },
-    { url: u("1629317480826-910f729d1709"), alt: "Laptop stand holding a laptop upright, side view" },
-    { url: u("1623567238235-940ff1311da7"), alt: "Adjustable laptop stand on a desk setup" },
+    { url: own("stand-1"), alt: "Aluminium laptop stand holding a laptop, folded stand and carry pouch" },
+    { url: own("stand-2"), alt: "Adjustable aluminium laptop stand" },
   ],
   "x2-wireless-mouse": [
-    { url: u("1707592691247-5c3a1c7ba0e3"), alt: "Slim black wireless mouse" },
-    { url: u("1611532736570-dd6b097ecbb3"), alt: "Hand using a wireless mouse beside a laptop" },
+    { url: own("mouse-1"), alt: "X2 wireless Bluetooth mouse on its box" },
+    { url: own("mouse-2"), alt: "X2 wireless mouse, top view" },
   ],
   "wesley-backpack-premium": [
-    { url: u("1594299447935-e5b840f54b9b"), alt: "Black laptop backpack" },
-    { url: u("1548611716-f156c633d514"), alt: "Black backpack next to a laptop and accessories" },
+    { url: own("wesley-1"), alt: "Black Wesley backpack with zipped front pockets" },
+    { url: own("wesley-2"), alt: "Wesley backpack features: fits laptops up to 15.6 inches, water repellent" },
+    { url: own("wesley-3"), alt: "Inside the Wesley backpack: organiser pockets" },
   ],
   "gear-backpack-tech": [
-    { url: u("1553062407-98eeb64c6a62"), alt: "Black laptop backpack" },
-    { url: u("1667411425122-8b6be5da1c48"), alt: "Inside a laptop backpack: padded compartments" },
-    { url: u("1568247067952-eab2ce84a349"), alt: "Black backpack with a laptop and everyday tech" },
+    { url: own("gear-1"), alt: "Black Gear backpack with neon green handle" },
+    { url: own("gear-2"), alt: "Gear backpack in black grey, carried by hand" },
+    { url: own("gear-3"), alt: "Gear backpack features: water resistant, airflow back panel, padded straps" },
+    { url: own("gear-4"), alt: "Gear backpack open, with front organiser compartments" },
   ],
 };
 
