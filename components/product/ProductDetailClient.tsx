@@ -28,7 +28,11 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
   const [imgIdx, setImgIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const selectedVariant = sizesForColor.find((v) => v.size === size) ?? null;
+  // Products that come in one size (most bags and accessories) skip the size step.
+  const distinctSizes = Array.from(new Set(sizesForColor.map((v) => v.size)));
+  const singleSize = distinctSizes.length === 1 ? distinctSizes[0] : null;
+  const effectiveSize = size ?? singleSize;
+  const selectedVariant = sizesForColor.find((v) => v.size === effectiveSize) ?? null;
   const images = product.images.filter((img) => !img.variant_id || sizesForColor.some((v) => v.id === img.variant_id));
   const main = images[imgIdx] ?? images[0];
 
@@ -53,7 +57,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
           ["Processor / series", product.sport ?? "—"],
           ["Build / config", sizesForColor[0]?.size ?? product.variants[0]?.size ?? "—"],
         ] as [string, string][])
-      : ([[sizeLabel, size ?? sizesForColor.map((v) => v.size).join(", ") ?? "—"]] as [string, string][])),
+      : ([[sizeLabel, effectiveSize ?? sizesForColor.map((v) => v.size).join(", ") ?? "—"]] as [string, string][])),
     ["Colour", color || "—"],
     ["SKU", selectedVariant?.sku ?? product.variants[0]?.sku ?? "—"],
     ["In stock", selectedVariant ? `${selectedVariant.inventory_count} units` : "Select options"],
@@ -205,13 +209,15 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
             ))}
           </div>
 
-          <p className="mt-8 text-[15px] font-medium text-black">Select {sizeLabel}</p>
-          {sizeError && (
+          {!singleSize && (
+            <p className="mt-8 text-[15px] font-medium text-black">Select {sizeLabel}</p>
+          )}
+          {!singleSize && sizeError && (
             <p className="mt-2 flex items-center gap-2 text-[13px] text-black">
               <span aria-hidden>⚠</span> Please select {sizeLabel.toLowerCase()}
             </p>
           )}
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className={singleSize ? "hidden" : "mt-3 grid grid-cols-3 gap-2"}>
             {Array.from(new Set(sizesForColor.map((v) => v.size)))
               .sort()
               .map((sz) => {
