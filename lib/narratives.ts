@@ -1,6 +1,19 @@
+import { whatsappLink } from "./constants";
 import { VIDEOS } from "./videos";
 
-export type NarrativeId = "story" | "reviews" | "carry" | "desk" | "hoops" | "sound" | "office" | "studio" | "home";
+export type NarrativeId =
+  | "story"
+  | "delivery"
+  | "payment"
+  | "quality"
+  | "reviews"
+  | "carry"
+  | "desk"
+  | "hoops"
+  | "sound"
+  | "office"
+  | "studio"
+  | "home";
 
 export interface Narrative {
   id: NarrativeId;
@@ -53,6 +66,51 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     ctaSecondaryHref: "/help",
     eyebrow: "For students",
     featuredSlug: "asus-rog-zephyrus-g16",
+    accentWord: 0,
+  },
+  delivery: {
+    id: "delivery",
+    heroVideo: "/hero/delivery.mp4",
+    heroPoster: "/hero/delivery.jpg",
+    heroFocus: "58% 40%",
+    headline: ["Free", "delivery.", "Every order."],
+    subheadline: "We bring your order to your door at no extra cost. No minimum spend, no surprise fees.",
+    ctaPrimary: "Shop Now",
+    ctaSecondary: "Ask on WhatsApp",
+    ctaPrimaryHref: "/products",
+    ctaSecondaryHref: whatsappLink("Hello Quantum Razer, I have a question about delivery."),
+    eyebrow: "Free delivery",
+    featuredSlug: "wesley-backpack-premium",
+    accentWord: 0,
+  },
+  payment: {
+    id: "payment",
+    heroVideo: "/hero/payment.mp4",
+    heroPoster: "/hero/payment.jpg",
+    heroFocus: "62% 50%",
+    headline: ["Easy", "payment.", "Your way."],
+    subheadline: "Pay in seconds with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card. Secure checkout by Snippe.",
+    ctaPrimary: "Shop Now",
+    ctaSecondary: "How it works",
+    ctaPrimaryHref: "/products",
+    ctaSecondaryHref: "/help",
+    eyebrow: "Easy payment",
+    featuredSlug: "x2-wireless-mouse",
+    accentWord: 0,
+  },
+  quality: {
+    id: "quality",
+    heroVideo: "/hero/quality.mp4",
+    heroPoster: "/hero/quality.jpg",
+    heroFocus: "50% 40%",
+    headline: ["Quality", "you can", "feel."],
+    subheadline: "Genuine products, checked before they leave our shop, so what you unbox is what you ordered.",
+    ctaPrimary: "Shop Now",
+    ctaSecondary: "Build a Laptop",
+    ctaPrimaryHref: "/products",
+    ctaSecondaryHref: "/build",
+    eyebrow: "Quality products",
+    featuredSlug: "laptop-stand-aluminium",
     accentWord: 0,
   },
   reviews: {
@@ -178,7 +236,20 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
 };
 
-export const NARRATIVE_ORDER: NarrativeId[] = ["story", "reviews", "carry", "desk", "hoops", "sound", "office", "studio", "home"];
+export const NARRATIVE_ORDER: NarrativeId[] = [
+  "story",
+  "delivery",
+  "payment",
+  "quality",
+  "reviews",
+  "carry",
+  "desk",
+  "hoops",
+  "sound",
+  "office",
+  "studio",
+  "home",
+];
 
 export function getNextNarrative(current: NarrativeId | null, order: NarrativeId[] = NARRATIVE_ORDER): NarrativeId {
   if (!current) return order[0];
@@ -206,6 +277,9 @@ export type CategoryCardKey = "creator" | "gaming" | "bags" | "peripherals" | "g
 
 export const CATEGORY_ORDER_BY_NARRATIVE: Record<NarrativeId, CategoryCardKey[]> = {
   story: ["creator", "gaming", "bags", "peripherals", "gadgets"],
+  delivery: ["bags", "peripherals", "creator", "gaming", "gadgets"],
+  payment: ["peripherals", "bags", "creator", "gaming", "gadgets"],
+  quality: ["creator", "gaming", "bags", "peripherals", "gadgets"],
   reviews: ["creator", "gaming", "bags", "peripherals", "gadgets"],
   carry: ["bags", "peripherals", "creator", "gaming", "gadgets"],
   desk: ["peripherals", "bags", "creator", "gaming", "gadgets"],

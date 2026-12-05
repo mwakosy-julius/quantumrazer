@@ -354,6 +354,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           >
             <Link
               href={narrative.ctaSecondaryHref}
+              {...(narrative.ctaSecondaryHref.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="inline-block whitespace-nowrap rounded-full border border-[#fff]/35 bg-[#fff]/[0.08] px-6 py-2.5 text-[13px] font-medium text-white transition-all duration-200 ease-out hover:border-[#fff]/60 hover:bg-[#fff]/[0.15] sm:px-7 sm:py-3 sm:text-sm"
               style={{ fontFamily: heroSans }}
             >
