@@ -41,16 +41,16 @@ export const startSnippeCheckoutAction = actionClient(SnippeCheckoutSchema, asyn
   const session = await auth();
   const userId = session?.user?.id;
   const cartSessionId = userId ? undefined : cookies().get(CART_COOKIE)?.value;
-  if (!userId && !cartSessionId) throw new Error("Your bag is empty.");
+  if (!userId && !cartSessionId) throw new Error("Your cart is empty.");
 
   const cartItems = await prisma.cartItem.findMany({
     where: userId ? { userId } : { sessionId: cartSessionId },
     include: { variant: { include: { product: { include: { images: { orderBy: [{ isPrimary: "desc" }, { displayOrder: "asc" }], take: 1 } } } } } },
   });
-  if (cartItems.length === 0) throw new Error("Your bag is empty.");
+  if (cartItems.length === 0) throw new Error("Your cart is empty.");
   for (const item of cartItems) {
     if (!item.variant.product.isActive) {
-      throw new Error(`${item.variant.product.name} is no longer available. Please remove it from your bag.`);
+      throw new Error(`${item.variant.product.name} is no longer available. Please remove it from your cart.`);
     }
     if (item.variant.inventoryCount < item.quantity) {
       throw new Error(`${item.variant.product.name} is out of stock.`);

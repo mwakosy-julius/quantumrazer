@@ -68,7 +68,7 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-content px-6 py-12 md:px-[var(--content-padding)]">
-        <p className="text-grey-500">Your bag is empty.</p>
+        <p className="text-grey-500">Your cart is empty.</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export function CheckoutClient({ lines, subtotal }: { lines: CheckoutCartLine[];
 
           <h1 className="text-[22px] font-bold text-black">Checkout</h1>
           <p className="mt-2 text-[15px] leading-[1.7] text-grey-500">
-            Enter your details, then pay securely on Snippe with M-Pesa, Mixx by Yas, Airtel Money, Halotel or card.
+            Enter your details, then pay securely with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card.
           </p>
 
           <form

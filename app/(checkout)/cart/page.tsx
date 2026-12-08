@@ -8,7 +8,7 @@ export default async function CartPage() {
 
   return (
     <div className="mx-auto max-w-content px-[var(--content-padding)] py-12">
-      <h1 className="text-3xl font-black">Your Bag</h1>
+      <h1 className="text-3xl font-black">Your Cart</h1>
       <CartPageClient initialLines={lines} subtotal={subtotal} />
     </div>
   );

@@ -17,22 +17,22 @@ const PROVIDERS: Record<string, string> = {
   halopesa: "HaloPesa",
 };
 
-/** "Mobile money (M-Pesa) via Snippe" style label from Snippe's channel info. */
+/** "M-Pesa" / "Card" style label from Snippe's channel info. */
 export function paymentMethodLabel(
   channel?: { type?: string; provider?: string } | null,
 ): string {
   const provider = channel?.provider
     ? (PROVIDERS[channel.provider.toLowerCase()] ?? channel.provider)
     : null;
-  if (channel?.type === "card") return "Card via Snippe";
+  if (channel?.type === "card") return "Card";
   if (
     channel?.type === "mobile_money" ||
     channel?.type === "mobile" ||
     provider
   ) {
-    return provider ? `${provider} via Snippe` : "Mobile money via Snippe";
+    return provider ? provider : "Mobile money";
   }
-  return "Snippe";
+  return "Mobile money or card";
 }
 
 type Address = {
@@ -47,7 +47,7 @@ type Address = {
 /** Data for the receipt template, from a paid order. */
 export async function buildReceipt(
   orderId: string,
-  paymentMethod = "Snippe",
+  paymentMethod = "Mobile money or card",
 ): Promise<{ to: string | null; props: ReceiptProps } | null> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },

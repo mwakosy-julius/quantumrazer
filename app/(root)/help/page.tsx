@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "How do I order?",
-    a: "Add the item to your bag and check out on the site, or send us the product name on WhatsApp and we will help you place the order.",
+    a: "Add the item to your cart and check out on the site, or send us the product name on WhatsApp and we will help you place the order.",
   },
   {
     q: "Is the laptop I want in stock?",

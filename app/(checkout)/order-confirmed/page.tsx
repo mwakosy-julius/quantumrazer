@@ -47,7 +47,7 @@ export default async function OrderConfirmedPage({ searchParams }: Props) {
     return (
       <Shell title="Payment not completed">
         <p className="mt-4 text-grey-500">
-          This payment was cancelled or the payment link expired, so you have not been charged. Your bag is still saved.
+          This payment was cancelled or the payment link expired, so you have not been charged. Your cart is still saved.
         </p>
         <OrderNo n={order.orderNumber} />
         <div className="mt-10 flex flex-col items-center gap-3">
@@ -66,7 +66,7 @@ export default async function OrderConfirmedPage({ searchParams }: Props) {
     <Shell title="Waiting for your payment">
       <RefreshWhilePending />
       <p className="mt-4 text-grey-500">
-        Approve the {total} payment on your phone. This page updates by itself once Snippe confirms it.
+        Approve the {total} payment on your phone. This page updates by itself once your payment is confirmed.
       </p>
       <OrderNo n={order.orderNumber} />
       <div className="mt-10 flex flex-col items-center gap-3">

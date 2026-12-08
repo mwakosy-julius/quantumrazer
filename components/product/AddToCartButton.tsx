@@ -10,7 +10,7 @@ import { useCartStore } from "@/store/cartStore";
 export function AddToCartButton({
   variantId,
   disabled,
-  label = "Add to Bag",
+  label = "Add to Cart",
   variant = "black",
   className,
 }: {

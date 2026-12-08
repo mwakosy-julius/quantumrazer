@@ -98,7 +98,7 @@ export function CartDrawer() {
           >
             <div className="flex items-center justify-between border-b border-grey-200 px-6 py-5">
               <h2 id="cart-title" className="text-[18px] font-bold text-black">
-                Your Bag ({itemCount})
+                Your Cart ({itemCount})
               </h2>
               <button type="button" className="text-[20px] text-black hover:text-grey-500" aria-label="Close cart" onClick={closeCart}>
                 ✕
@@ -106,7 +106,7 @@ export function CartDrawer() {
             </div>
             <div className="flex-1 overflow-y-auto px-6">
               {lines.length === 0 ? (
-                <p className="py-8 text-[14px] text-grey-500">Your bag is empty.</p>
+                <p className="py-8 text-[14px] text-grey-500">Your cart is empty.</p>
               ) : (
                 <ul>
                   {lines.map((item) => (
@@ -188,7 +188,7 @@ export function CartDrawer() {
                 className="mt-4 block text-center text-[15px] text-black underline hover:text-grey-500"
                 onClick={closeCart}
               >
-                View Bag
+                View Cart
               </Link>
               <p className="mt-3 text-center text-[13px] text-black">
                 <Link href="/login" className="underline hover:text-grey-500">

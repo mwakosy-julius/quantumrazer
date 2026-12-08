@@ -44,7 +44,7 @@ export function CartPageClient({
   };
 
   if (lines.length === 0) {
-    return <p className="mt-8 text-grey-500">Your bag is empty.</p>;
+    return <p className="mt-8 text-grey-500">Your cart is empty.</p>;
   }
 
   return (

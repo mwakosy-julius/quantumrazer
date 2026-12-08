@@ -88,7 +88,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     heroPoster: "/hero/tz-payment.jpg",
     heroFocus: "62% 50%",
     headline: ["Easy", "payment.", "Your way."],
-    subheadline: "Pay in seconds with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card. Secure checkout by Snippe.",
+    subheadline: "Pay securely in seconds with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card.",
     ctaPrimary: "Shop Now",
     ctaSecondary: "How it works",
     ctaPrimaryHref: "/products",

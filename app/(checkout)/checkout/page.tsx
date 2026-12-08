@@ -8,7 +8,7 @@ export default async function CheckoutPage() {
     return (
       <div className="mx-auto max-w-content px-6 py-12 md:px-[var(--content-padding)]">
         <h1 className="text-[22px] font-bold text-black">Checkout</h1>
-        <p className="mt-4 text-[15px] text-grey-500">Your bag is empty.</p>
+        <p className="mt-4 text-[15px] text-grey-500">Your cart is empty.</p>
       </div>
     );
   }

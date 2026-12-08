@@ -246,7 +246,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
             <AddToCartButton
               variantId={selectedVariant?.id ?? null}
               disabled={!selectedVariant || selectedVariant.inventory_count <= 0}
-              label={selectedVariant && selectedVariant.inventory_count <= 0 ? "Out of Stock" : "Add to Bag"}
+              label={selectedVariant && selectedVariant.inventory_count <= 0 ? "Out of Stock" : "Add to Cart"}
               className="h-[52px] w-full rounded-pill text-[16px] font-medium normal-case"
             />
           </div>
