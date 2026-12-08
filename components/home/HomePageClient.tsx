@@ -23,6 +23,9 @@ import { CategoryGrid } from "./CategoryGrid";
 import { ProductFinder } from "./ProductFinder";
 import { VideoHero } from "./VideoHero";
 
+/** The "What are you looking for?" section is hidden for now; set to true to bring it back. */
+const SHOW_PRODUCT_FINDER = false;
+
 type Props = {
   latestProducts?: ProductSummary[];
   reviewSummary?: ReviewSummary | null;
@@ -90,7 +93,7 @@ export function HomePageClient({
         reviewSummary={reviewSummary}
         order={order}
       />
-      <ProductFinder builderPrices={builderPrices} />
+      {SHOW_PRODUCT_FINDER && <ProductFinder builderPrices={builderPrices} />}
       {latestProducts.length > 0 && (
         <section className="mx-auto max-w-content px-6 py-14 md:px-[var(--content-padding)]">
           <div className="mb-8 flex items-end justify-between gap-4">

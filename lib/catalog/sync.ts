@@ -9,7 +9,6 @@ export const IN_STOCK_PLAN: { slug: string; price: number; stock: number[] }[] =
     { slug: "laptop-stand-aluminium", price: 25_000, stock: [4] },
     { slug: "wesley-backpack-premium", price: 60_000, stock: [5] },
     { slug: "gear-backpack-tech", price: 35_000, stock: [3] },
-    { slug: "test-pen", price: 1_000, stock: [20] },
   ];
 
 export const TEST_PEN = {

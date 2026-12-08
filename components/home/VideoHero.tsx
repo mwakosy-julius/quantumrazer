@@ -422,11 +422,12 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
 
       <button
         type="button"
-        aria-label="Scroll to search"
-        onClick={() =>
-          document
-            .getElementById("find")
-            ?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" })
+        aria-label="Scroll down"
+        onClick={(e) =>
+          (e.currentTarget.closest("section")?.nextElementSibling as HTMLElement | null)?.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start",
+          })
         }
         className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] left-1/2 z-10 flex min-h-[44px] -translate-x-1/2 cursor-pointer flex-col items-center gap-1.5 px-4 sm:bottom-3"
       >
@@ -441,7 +442,7 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
           className="text-[9px] font-normal uppercase tracking-[0.14em] text-[#fff]/60 sm:text-[10px]"
           style={{ fontFamily: heroSans }}
         >
-          Scroll to search
+          Scroll
         </span>
       </button>
     </section>
