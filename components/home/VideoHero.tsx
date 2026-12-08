@@ -134,14 +134,40 @@ export function VideoHero({ narrativeId, onNarrativeChange, reviewSummary, order
       <AnimatePresence initial={false}>
         <motion.div
           key={narrativeId}
-          className="absolute inset-0 z-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${narrative.heroPoster})`, backgroundPosition: narrative.heroFocus }}
+          className="absolute inset-0 z-0 overflow-hidden"
           initial={{ opacity: 0, scale: reducedMotion ? 1 : 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ opacity: { duration: 0.8, ease: "easeInOut" }, scale: { duration: 9, ease: "easeOut" } }}
           aria-hidden
-        />
+        >
+          <div
+            className={`absolute inset-0 bg-cover bg-center ${narrative.heroLayout === "side" ? "md:hidden" : ""}`}
+            style={{ backgroundImage: `url(${narrative.heroPoster})`, backgroundPosition: narrative.heroFocus }}
+          />
+          {narrative.heroLayout === "side" && (
+            <>
+              {/* Tall or square photos: blurred copy fills the screen, the photo sits whole on the right. */}
+              <div
+                className="absolute inset-0 hidden bg-cover bg-center md:block"
+                style={{
+                  backgroundImage: `url(${narrative.heroPoster})`,
+                  filter: "blur(40px) brightness(0.45)",
+                  transform: "scale(1.25)",
+                }}
+              />
+              <div
+                className="absolute bottom-0 right-0 top-0 hidden w-[56%] bg-cover md:block"
+                style={{
+                  backgroundImage: `url(${narrative.heroPoster})`,
+                  backgroundPosition: narrative.heroFocus,
+                  maskImage: "linear-gradient(to right, transparent 0%, #000 22%)",
+                  WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 22%)",
+                }}
+              />
+            </>
+          )}
+        </motion.div>
       </AnimatePresence>
 
       {loadVideos &&

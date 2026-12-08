@@ -21,6 +21,8 @@ export interface Narrative {
   heroPoster: string;
   /** Which part of the picture stays in view on narrow screens (CSS position). */
   heroFocus?: string;
+  /** "side": on wide screens show the photo whole on the right over a blurred copy (for tall or square photos). */
+  heroLayout?: "cover" | "side";
   headline: string[];
   subheadline: string;
   ctaPrimary: string;
@@ -54,8 +56,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   story: {
     id: "story",
     heroVideo: null,
-    heroPoster: "/hero/af-story.jpg",
-    heroFocus: "55% 40%",
+    heroPoster: "/hero/own-story.jpg",
+    heroFocus: "50% 50%",
+    heroLayout: "side",
     headline: ["Quantum Razer.", "For", "students."],
     subheadline:
       "Gear for lectures, assignments and late-night study, explained without the jargon.",
@@ -70,8 +73,8 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   delivery: {
     id: "delivery",
     heroVideo: null,
-    heroPoster: "/hero/af-delivery.jpg",
-    heroFocus: "75% 40%",
+    heroPoster: "/hero/own-delivery.jpg",
+    heroFocus: "62% 45%",
     headline: ["Free", "delivery.", "Every order."],
     subheadline: "We bring your order to your door at no extra cost. No minimum spend, no surprise fees.",
     ctaPrimary: "Shop Now",
@@ -85,8 +88,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   payment: {
     id: "payment",
     heroVideo: null,
-    heroPoster: "/hero/tz-payment.jpg",
-    heroFocus: "62% 50%",
+    heroPoster: "/hero/own-payment.jpg",
+    heroFocus: "50% 55%",
+    heroLayout: "side",
     headline: ["Easy", "payment.", "Your way."],
     subheadline: "Pay securely in seconds with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card.",
     ctaPrimary: "Shop Now",
@@ -100,8 +104,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   quality: {
     id: "quality",
     heroVideo: null,
-    heroPoster: "/hero/af-quality.jpg",
-    heroFocus: "62% 40%",
+    heroPoster: "/hero/own-quality.jpg",
+    heroFocus: "55% 30%",
+    heroLayout: "side",
     headline: ["Quality", "you can", "feel."],
     subheadline: "Genuine products, checked before they leave our shop, so what you unbox is what you ordered.",
     ctaPrimary: "Shop Now",
@@ -131,8 +136,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     id: "carry",
     requires: ["laptop-bags"],
     heroVideo: null,
-    heroFocus: "68% 40%",
-    heroPoster: "/hero/af-carry.jpg",
+    heroFocus: "50% 50%",
+    heroPoster: "/hero/own-carry.jpg",
+    heroLayout: "side",
     headline: ["Carry it all.", "Campus to", "anywhere."],
     subheadline: "Wesley and Gear backpacks with padded laptop sleeves, built for daily commutes and weekend trips.",
     ctaPrimary: "Shop Backpacks",
@@ -147,8 +153,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     id: "desk",
     requires: ["accessories"],
     heroVideo: null,
-    heroFocus: "82% 40%",
-    heroPoster: "/hero/af-desk.jpg",
+    heroFocus: "58% 50%",
+    heroPoster: "/hero/own-desk.jpg",
+    heroLayout: "side",
     headline: ["Level up", "your desk."],
     subheadline: "Raise your screen with an aluminium laptop stand and work smoother with a wireless mouse.",
     ctaPrimary: "Shop Accessories",
