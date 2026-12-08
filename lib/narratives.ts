@@ -1,5 +1,4 @@
 import { whatsappLink } from "./constants";
-import { VIDEOS } from "./videos";
 
 export type NarrativeId =
   | "story"
@@ -70,9 +69,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   delivery: {
     id: "delivery",
-    heroVideo: "/hero/delivery.mp4",
-    heroPoster: "/hero/delivery.jpg",
-    heroFocus: "58% 40%",
+    heroVideo: null,
+    heroPoster: "/hero/delivery-photo.jpg",
+    heroFocus: "60% 55%",
     headline: ["Free", "delivery.", "Every order."],
     subheadline: "We bring your order to your door at no extra cost. No minimum spend, no surprise fees.",
     ctaPrimary: "Shop Now",
@@ -85,9 +84,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   payment: {
     id: "payment",
-    heroVideo: "/hero/payment.mp4",
-    heroPoster: "/hero/payment.jpg",
-    heroFocus: "62% 50%",
+    heroVideo: null,
+    heroPoster: "/hero/payment-photo.jpg",
+    heroFocus: "55% 50%",
     headline: ["Easy", "payment.", "Your way."],
     subheadline: "Pay in seconds with M-Pesa, Mixx by Yas, Airtel Money, HaloPesa or card. Secure checkout by Snippe.",
     ctaPrimary: "Shop Now",
@@ -100,9 +99,9 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   },
   quality: {
     id: "quality",
-    heroVideo: "/hero/quality.mp4",
-    heroPoster: "/hero/quality.jpg",
-    heroFocus: "50% 40%",
+    heroVideo: null,
+    heroPoster: "/hero/quality-photo.jpg",
+    heroFocus: "55% 45%",
     headline: ["Quality", "you can", "feel."],
     subheadline: "Genuine products, checked before they leave our shop, so what you unbox is what you ordered.",
     ctaPrimary: "Shop Now",
@@ -132,7 +131,8 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     id: "carry",
     requires: ["laptop-bags"],
     heroVideo: null,
-    heroPoster: "https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=1920&q=85&fit=crop",
+    heroFocus: "58% 45%",
+    heroPoster: "/hero/carry-photo.jpg",
     headline: ["Carry it all.", "Campus to", "anywhere."],
     subheadline: "Wesley and Gear backpacks with padded laptop sleeves, built for daily commutes and weekend trips.",
     ctaPrimary: "Shop Backpacks",
@@ -147,7 +147,8 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
     id: "desk",
     requires: ["accessories"],
     heroVideo: null,
-    heroPoster: "https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=1920&q=85&fit=crop",
+    heroFocus: "50% 72%",
+    heroPoster: "/hero/desk-photo.jpg",
     headline: ["Level up", "your desk."],
     subheadline: "Raise your screen with an aluminium laptop stand and work smoother with a wireless mouse.",
     ctaPrimary: "Shop Accessories",
@@ -176,7 +177,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   sound: {
     id: "sound",
     requires: ["laptops"],
-    heroVideo: VIDEOS.heroSound,
+    heroVideo: null,
     heroPoster: "/hero/sound.jpg",
     headline: ["Turn it", "up.", "Feel it."],
     subheadline: "Recording, playlists, and calls — laptops that keep rhythm with your day.",
@@ -191,7 +192,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   office: {
     id: "office",
     requires: ["laptops"],
-    heroVideo: VIDEOS.heroOffice,
+    heroVideo: null,
     heroPoster: "/hero/office.jpg",
     headline: ["Meetings.", "Deadlines.", "Done."],
     subheadline: "Reliable laptops for video calls, documents, and the work that actually pays the bills.",
@@ -221,7 +222,7 @@ export const NARRATIVES: Record<NarrativeId, Narrative> = {
   home: {
     id: "home",
     requires: ["laptops"],
-    heroVideo: VIDEOS.heroHome,
+    heroVideo: null,
     heroPoster: "/hero/home.jpg",
     heroFocus: "62% 50%",
     headline: ["Movies.", "Shows.", "Chill."],
